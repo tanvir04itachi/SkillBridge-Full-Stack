@@ -1,8 +1,10 @@
 import { IsEmail, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Trim } from '@/common/utils/trim';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class LoginDto {
   @ApiProperty({ example: 'student.one@aiub.demo' })
+  @Trim()
   @IsEmail()
   email!: string;
 

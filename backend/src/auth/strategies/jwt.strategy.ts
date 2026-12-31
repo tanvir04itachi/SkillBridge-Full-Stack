@@ -3,16 +3,10 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 
+import { AccessTokenPayload } from '@/auth/auth.service';
 import { UserStatus } from '@/common/enums/user-status.enum';
 import { AuthenticatedUser } from '@/common/types/authenticated-user.type';
 import { UsersService } from '@/users/users.service';
-
-interface JwtPayload {
-  sub: string;
-  email: string;
-  role: AuthenticatedUser['role'];
-  type: 'access';
-}
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -28,13 +22,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
+  async validate(payload: AccessTokenPayload): Promise<AuthenticatedUser> {
     if (payload.type !== 'access') {
       throw new UnauthorizedException('Invalid access token.');
     }
 
-    const user = await this.usersService.findById(payload.sub);
-    if (!user || user.status === UserStatus.SUSPENDED || user.status === UserStatus.DELETED) {
+    const user = await this.usersService.findByIdWithStudentProfile(payload.sub);
+    if (
+      !user ||
+      user.status === UserStatus.SUSPENDED ||
+      user.status === UserStatus.DELETED ||
+      user.tokenVersion !== payload.version
+    ) {
       throw new UnauthorizedException('Account is not available.');
     }
 
@@ -44,6 +43,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       role: user.role,
       status: user.status,
       verifiedAt: user.verifiedAt,
+      graduationDate: user.studentProfile?.graduationDate ?? null,
     };
   }
 }

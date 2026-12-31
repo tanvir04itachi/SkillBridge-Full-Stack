@@ -4,5 +4,7 @@ export enum UserStatus {
   ACTIVE = 'ACTIVE',
   REJECTED = 'REJECTED',
   SUSPENDED = 'SUSPENDED',
+  ALUMNI = 'ALUMNI',
+  ARCHIVED = 'ARCHIVED',
   DELETED = 'DELETED',
 }

@@ -1,166 +1,214 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+  Req,
+  Res,
+  StreamableFile,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiParam,
+  ApiProduces,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Request, Response } from 'express';
 
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import { Roles } from '@/common/decorators/roles.decorator';
 import { Role } from '@/common/enums/role.enum';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { RolesGuard } from '@/common/guards/roles.guard';
+import { CursorPageQueryDto } from '@/common/pagination/cursor-page';
+import { swaggerExamples } from '@/common/swagger/swagger-examples';
 import { AuthenticatedUser } from '@/common/types/authenticated-user.type';
-import { CreateVerificationRequestDto } from '@/verification/dto/create-verification-request.dto';
+import { MAX_DOCUMENT_BYTES, UploadedContent } from '@/files/files.service';
+import {
+  CreateVerificationRequestDto,
+  VerificationUploadDto,
+} from '@/verification/dto/create-verification-request.dto';
 import { RejectVerificationDto } from '@/verification/dto/reject-verification.dto';
 import { VerificationService } from '@/verification/verification.service';
+
+const documentUpload = () =>
+  FileInterceptor('document', { limits: { fileSize: MAX_DOCUMENT_BYTES, files: 1 } });
 
 @ApiTags('Verification')
 @ApiBearerAuth('access-token')
 @Controller()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class VerificationController {
   constructor(private readonly verificationService: VerificationService) {}
 
   @Post('me/verification-requests')
-  @ApiOperation({ summary: 'Submit a student verification request using fake demo data' })
+  @Roles(Role.STUDENT)
+  @UseInterceptors(documentUpload())
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: VerificationUploadDto })
+  @ApiOperation({ summary: 'Submit student verification with a fake demo document' })
   @ApiResponse({
     status: 201,
     description: 'Verification request created.',
-    schema: {
-      example: {
-        data: {
-          id: 'VER-01',
-          userId: 'STU-01',
-          universityId: 'UNI-01',
-          studentIdNumber: 'DEMO-PENDING-0001',
-          documentReference: 'demo-document-reference',
-          domainMatch: true,
-          status: 'PENDING',
-          rejectionReason: null,
-          reviewedById: null,
-          attemptNumber: 1,
-          submittedAt: '2026-09-18T08:10:00.000Z',
-          reviewedAt: null,
-          createdAt: '2026-09-18T08:10:00.000Z',
-          updatedAt: '2026-09-18T08:10:00.000Z',
-        },
-      },
-    },
+    schema: { example: { data: swaggerExamples.verificationRequest } },
   })
-  @Roles(Role.STUDENT)
-  @UseGuards(RolesGuard)
-  async create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateVerificationRequestDto) {
-    return { data: await this.verificationService.create(user.id, dto) };
+  @ApiResponse({ status: 409, description: 'Already pending, or the student ID is in use.' })
+  @ApiResponse({ status: 413, description: 'The document is larger than 10 MB.' })
+  @ApiResponse({ status: 415, description: 'The document is not a JPEG, PNG or PDF file.' })
+  async create(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: CreateVerificationRequestDto,
+    @UploadedFile() document?: UploadedContent,
+  ) {
+    return { data: await this.verificationService.create(user.id, dto, document) };
   }
 
   @Get('me/verification-requests/current')
-  @ApiOperation({ summary: 'Get the authenticated student current verification request' })
+  @Roles(Role.STUDENT)
+  @ApiOperation({ summary: 'Get my latest verification request' })
   @ApiResponse({
     status: 200,
-    description: 'Current request or null when none exists.',
-    schema: {
-      example: {
-        data: {
-          id: 'VER-01',
-          status: 'PENDING',
-          studentIdNumber: 'DEMO-PENDING-0001',
-          rejectionReason: null,
-        },
-      },
-    },
+    description: 'Latest request, or null when none exists.',
+    schema: { example: { data: swaggerExamples.verificationRequest } },
   })
-  @Roles(Role.STUDENT)
-  @UseGuards(RolesGuard)
   async current(@CurrentUser() user: AuthenticatedUser) {
     return { data: await this.verificationService.current(user.id) };
   }
 
   @Post('me/verification-requests/:id/resubmit')
+  @Roles(Role.STUDENT)
+  @UseInterceptors(documentUpload())
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: VerificationUploadDto })
   @ApiParam({ name: 'id', example: 'VER-01' })
-  @ApiOperation({ summary: 'Resubmit a rejected verification request' })
+  @ApiOperation({ summary: 'Resubmit my latest rejected request with a new document' })
   @ApiResponse({
     status: 201,
-    description: 'Resubmission created with an incremented attempt number.',
-    schema: { example: { data: { ...{}, status: 'PENDING', attemptNumber: 2 } } },
+    description: 'New request created with the next attempt number.',
+    schema: { example: { data: { ...swaggerExamples.verificationRequest, attemptNumber: 2 } } },
   })
-  @Roles(Role.STUDENT)
-  @UseGuards(RolesGuard)
   async resubmit(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') requestId: string,
     @Body() dto: CreateVerificationRequestDto,
+    @UploadedFile() document?: UploadedContent,
   ) {
-    return { data: await this.verificationService.resubmit(user.id, requestId, dto) };
+    return { data: await this.verificationService.resubmit(user.id, requestId, dto, document) };
   }
 
   @Get('admin/verification-requests')
-  @ApiOperation({ summary: 'List pending verification requests for moderators and admins' })
+  @Roles(Role.MODERATOR, Role.ADMIN)
+  @ApiOperation({ summary: 'List pending requests, oldest first' })
   @ApiResponse({
     status: 200,
-    description: 'Pending verification queue.',
+    description: 'One page of the verification queue.',
     schema: {
       example: {
-        data: [
-          {
-            id: 'VER-01',
-            userId: 'STU-01',
-            universityId: 'UNI-01',
-            studentIdNumber: 'DEMO-PENDING-0001',
-            status: 'PENDING',
-          },
-        ],
+        data: [swaggerExamples.staffVerificationRequest],
+        meta: { nextCursor: null, hasMore: false },
       },
     },
   })
+  async queue(@Query() query: CursorPageQueryDto) {
+    return this.verificationService.listQueue(query);
+  }
+
+  @Get('admin/verification-requests/:id')
   @Roles(Role.MODERATOR, Role.ADMIN)
-  @UseGuards(RolesGuard)
-  async queue() {
-    return { data: await this.verificationService.listQueue() };
+  @ApiParam({ name: 'id', example: 'VER-01' })
+  @ApiOperation({ summary: 'View one verification request' })
+  @ApiResponse({
+    status: 200,
+    schema: { example: { data: swaggerExamples.staffVerificationRequest } },
+  })
+  async details(@Param('id') requestId: string) {
+    return { data: await this.verificationService.getForStaff(requestId) };
+  }
+
+  @Get('admin/verification-requests/:id/document')
+  @Roles(Role.MODERATOR, Role.ADMIN)
+  @ApiParam({ name: 'id', example: 'VER-01' })
+  @ApiProduces('image/jpeg', 'image/png', 'application/pdf')
+  @ApiOperation({ summary: 'View the submitted document. Every access is audit-logged' })
+  async document(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') requestId: string,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    const { file, stream } = await this.verificationService.openDocument(requestId, {
+      id: user.id,
+      ipAddress: request.ip ?? null,
+    });
+    response.setHeader('Cache-Control', 'no-store');
+    return new StreamableFile(stream, {
+      type: file.mimeType,
+      length: file.sizeBytes,
+      disposition: `inline; filename="${requestId}.${file.storageKey.split('.')[1]}"`,
+    });
   }
 
   @Post('admin/verification-requests/:id/approve')
+  @HttpCode(HttpStatus.OK)
+  @Roles(Role.MODERATOR, Role.ADMIN)
   @ApiParam({ name: 'id', example: 'VER-01' })
-  @ApiOperation({ summary: 'Approve a pending student verification request' })
+  @ApiOperation({ summary: 'Approve a pending request' })
   @ApiResponse({
-    status: 201,
-    description: 'Student account becomes verified and active.',
+    status: 200,
+    description: 'The student is verified until the graduation date.',
     schema: {
-      example: {
-        data: {
-          id: 'VER-01',
-          status: 'APPROVED',
-          reviewedById: 'ADM-01',
-          reviewedAt: '2026-09-18T08:20:00.000Z',
-        },
-      },
+      example: { data: { ...swaggerExamples.staffVerificationRequest, status: 'APPROVED' } },
     },
   })
-  @Roles(Role.MODERATOR, Role.ADMIN)
-  @UseGuards(RolesGuard)
-  async approve(@CurrentUser() user: AuthenticatedUser, @Param('id') requestId: string) {
-    return { data: await this.verificationService.approve(requestId, user.id) };
+  async approve(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') requestId: string,
+    @Req() request: Request,
+  ) {
+    return {
+      data: await this.verificationService.approve(requestId, {
+        id: user.id,
+        ipAddress: request.ip ?? null,
+      }),
+    };
   }
 
   @Post('admin/verification-requests/:id/reject')
+  @HttpCode(HttpStatus.OK)
+  @Roles(Role.MODERATOR, Role.ADMIN)
   @ApiParam({ name: 'id', example: 'VER-01' })
-  @ApiOperation({ summary: 'Reject a pending verification request with a required reason' })
+  @ApiOperation({ summary: 'Reject a pending request with a reason' })
   @ApiResponse({
-    status: 201,
-    description: 'Verification request rejected.',
+    status: 200,
+    description: 'The student can correct the details and resubmit.',
     schema: {
-      example: {
-        data: {
-          id: 'VER-01',
-          status: 'REJECTED',
-          rejectionReason: 'The demo student ID could not be verified.',
-        },
-      },
+      example: { data: { ...swaggerExamples.staffVerificationRequest, status: 'REJECTED' } },
     },
   })
-  @Roles(Role.MODERATOR, Role.ADMIN)
-  @UseGuards(RolesGuard)
   async reject(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') requestId: string,
+    @Req() request: Request,
     @Body() dto: RejectVerificationDto,
   ) {
-    return { data: await this.verificationService.reject(requestId, user.id, dto.reason) };
+    return {
+      data: await this.verificationService.reject(
+        requestId,
+        { id: user.id, ipAddress: request.ip ?? null },
+        dto.reason,
+      ),
+    };
   }
 }

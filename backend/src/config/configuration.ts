@@ -16,13 +16,19 @@ export default () => ({
     password: process.env.MAIL_PASS ?? '',
     from: process.env.MAIL_FROM ?? '',
     secure: process.env.MAIL_SECURE === 'true',
-    mode: process.env.MAIL_MODE ?? 'smtp',
+    mode: process.env.MAIL_MODE ?? 'mock',
   },
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET ?? 'skillbridge-local-access-secret',
     refreshSecret: process.env.JWT_REFRESH_SECRET ?? 'skillbridge-local-refresh-secret',
     accessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN ?? '15m',
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN ?? '7d',
+  },
+  uploads: {
+    directory: process.env.UPLOAD_DIR ?? './uploads',
+  },
+  rateLimit: {
+    authPerMinute: Number(process.env.AUTH_RATE_LIMIT ?? 5),
   },
   cookie: {
     name: process.env.REFRESH_COOKIE_NAME ?? 'skillbridge_refresh_token',

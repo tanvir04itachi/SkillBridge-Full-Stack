@@ -61,15 +61,6 @@ export class UsersController {
     },
   })
   async updateMe(@CurrentUser() user: AuthenticatedUser, @Body() dto: UpdateUserDto) {
-    const current = await this.usersService.findById(user.id);
-    if (!current) {
-      throw new Error('Authenticated user no longer exists.');
-    }
-
-    if (dto.fullName !== undefined) {
-      current.fullName = dto.fullName.trim();
-    }
-
-    return { data: await this.usersService.toPublicUser(await this.usersService.save(current)) };
+    return { data: await this.usersService.updateMe(user.id, dto) };
   }
 }

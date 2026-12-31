@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 
 import { VerificationStatus } from '@/common/enums/verification-status.enum';
+import { StoredFile } from '@/database/entities/stored-file.entity';
 import { University } from '@/database/entities/university.entity';
 import { User } from '@/database/entities/user.entity';
 
@@ -40,8 +41,15 @@ export class VerificationRequest {
   @Column({ name: 'student_id_number', type: 'varchar', length: 100 })
   studentIdNumber!: string;
 
-  @Column({ name: 'document_reference', type: 'varchar', length: 255, nullable: true })
-  documentReference!: string | null;
+  @Column({ name: 'graduation_date', type: 'date', nullable: true })
+  graduationDate!: string | null;
+
+  @Column({ name: 'document_file_id', type: 'varchar', length: 20, nullable: true })
+  documentFileId!: string | null;
+
+  @ManyToOne(() => StoredFile, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'document_file_id' })
+  documentFile?: StoredFile | null;
 
   @Column({ name: 'domain_match', type: 'boolean', default: false })
   domainMatch!: boolean;

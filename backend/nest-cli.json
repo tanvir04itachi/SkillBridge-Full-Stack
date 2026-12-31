@@ -5,6 +5,7 @@
   "compilerOptions": {
     "deleteOutDir": true,
     "webpack": false,
+    "assets": ["auth/data/*.txt"],
     "tsConfigPath": "tsconfig.build.json"
   }
 }
