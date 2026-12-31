@@ -1,0 +1,19 @@
+import { IsEmail, IsOptional, IsString, MaxLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export class LoginDto {
+  @ApiProperty({ example: 'student.one@aiub.demo' })
+  @IsEmail()
+  email!: string;
+
+  @ApiProperty({ example: 'DemoPass!123', format: 'password' })
+  @IsString()
+  @MaxLength(128)
+  password!: string;
+
+  @ApiPropertyOptional({ example: '123456', description: 'Reserved for future 2FA support.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(10)
+  twoFactorCode?: string;
+}

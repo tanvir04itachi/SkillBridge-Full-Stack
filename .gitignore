@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime data
+uploads/
+backups/
+*.dump
+*.log
+.eslintcache
+playwright-report/
+test-results/
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local working documents, not published
+PROJECT_LOG.md
+MEMORY.md
+RequiredFile/
