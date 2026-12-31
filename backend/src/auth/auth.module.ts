@@ -2,14 +2,13 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { ClientProfile } from '@/database/entities/client-profile.entity';
 import { RefreshToken } from '@/database/entities/refresh-token.entity';
-import { StudentProfile } from '@/database/entities/student-profile.entity';
-import { User } from '@/database/entities/user.entity';
 import { MailModule } from '@/mail/mail.module';
 import { UsersModule } from '@/users/users.module';
+import { accountTracker } from '@/auth/auth-rate-limit.guard';
 import { AuthController } from '@/auth/auth.controller';
 import { AuthService } from '@/auth/auth.service';
 import { JwtStrategy } from '@/auth/strategies/jwt.strategy';
@@ -26,7 +25,23 @@ import { JwtStrategy } from '@/auth/strategies/jwt.strategy';
         signOptions: { expiresIn: '15m' },
       }),
     }),
-    TypeOrmModule.forFeature([User, RefreshToken, StudentProfile, ClientProfile]),
+    TypeOrmModule.forFeature([RefreshToken]),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const limit = configService.get<number>('rateLimit.authPerMinute') ?? 5;
+        return [
+          { name: 'ip', ttl: 60_000, limit },
+          {
+            name: 'account',
+            ttl: 60_000,
+            limit,
+            skipIf: (context) => !accountTracker(context.switchToHttp().getRequest()),
+            getTracker: (request) => accountTracker(request) ?? 'unknown',
+          },
+        ];
+      },
+    }),
     UsersModule,
     MailModule,
   ],

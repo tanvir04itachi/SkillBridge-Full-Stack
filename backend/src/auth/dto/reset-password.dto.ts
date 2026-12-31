@@ -1,18 +1,16 @@
-import { IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { IsString, MaxLength, MinLength } from 'class-validator';
+
+import { MeetsPasswordPolicy } from '@/common/validators/password-policy.validator';
 
 export class ResetPasswordDto {
   @ApiProperty({ example: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' })
   @IsString()
   @MinLength(32)
+  @MaxLength(128)
   token!: string;
 
   @ApiProperty({ example: 'NewDemoPass!456', minLength: 10, format: 'password' })
-  @IsString()
-  @MinLength(10)
-  @MaxLength(128)
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/, {
-    message: 'Password must contain lowercase, uppercase and a digit.',
-  })
+  @MeetsPasswordPolicy()
   password!: string;
 }

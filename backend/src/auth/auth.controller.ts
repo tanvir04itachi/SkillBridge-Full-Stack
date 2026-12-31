@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Post,
   Req,
@@ -20,6 +22,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Request, Response } from 'express';
 
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
@@ -31,6 +34,7 @@ import { LoginDto } from '@/auth/dto/login.dto';
 import { RegisterDto } from '@/auth/dto/register.dto';
 import { ResendConfirmationDto } from '@/auth/dto/resend-confirmation.dto';
 import { ResetPasswordDto } from '@/auth/dto/reset-password.dto';
+import { AuthRateLimitGuard } from '@/auth/auth-rate-limit.guard';
 import { AuthService } from '@/auth/auth.service';
 import { swaggerExamples } from '@/common/swagger/swagger-examples';
 
@@ -43,6 +47,7 @@ export class AuthController {
   ) {}
 
   @Post('register')
+  @UseGuards(AuthRateLimitGuard)
   @ApiOperation({ summary: 'Register a demo student or client account' })
   @ApiBody({
     type: RegisterDto,
@@ -53,6 +58,7 @@ export class AuthController {
           email: 'new.student@aiub.demo',
           password: 'DemoPass!123',
           fullName: 'New Demo Student',
+          acceptedPolicies: true,
         },
       },
       client: {
@@ -62,6 +68,7 @@ export class AuthController {
           password: 'DemoPass!123',
           fullName: 'New Demo Client',
           organizationName: 'Demo Startup Ltd.',
+          acceptedPolicies: true,
         },
       },
     },
@@ -76,9 +83,11 @@ export class AuthController {
   }
 
   @Post('confirm-email')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthRateLimitGuard)
   @ApiOperation({ summary: 'Confirm an email using the token from the mail message' })
   @ApiResponse({
-    status: 201,
+    status: 200,
     description: 'Email confirmed.',
     schema: {
       example: {
@@ -91,9 +100,11 @@ export class AuthController {
   }
 
   @Post('resend-confirmation')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthRateLimitGuard)
   @ApiOperation({ summary: 'Resend the demo email confirmation message' })
   @ApiResponse({
-    status: 201,
+    status: 200,
     description: 'A generic response prevents account enumeration.',
     schema: {
       example: {
@@ -106,9 +117,11 @@ export class AuthController {
   }
 
   @Post('login')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthRateLimitGuard)
   @ApiOperation({ summary: 'Log in and receive an access token' })
   @ApiResponse({
-    status: 201,
+    status: 200,
     description: 'Access token returned; refresh token is set as an HttpOnly cookie.',
     schema: { example: swaggerExamples.authResponse },
   })
@@ -123,10 +136,13 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthRateLimitGuard)
+  @Throttle({ ip: { limit: 30, ttl: 60_000 } })
   @ApiCookieAuth('refresh-cookie')
   @ApiOperation({ summary: 'Rotate the refresh token cookie and issue a new access token' })
   @ApiResponse({
-    status: 201,
+    status: 200,
     description: 'Tokens rotated successfully.',
     schema: { example: swaggerExamples.authResponse },
   })
@@ -140,10 +156,11 @@ export class AuthController {
   }
 
   @Post('logout')
+  @HttpCode(HttpStatus.OK)
   @ApiCookieAuth('refresh-cookie')
   @ApiOperation({ summary: 'Revoke the current refresh session' })
   @ApiResponse({
-    status: 201,
+    status: 200,
     description: 'Refresh cookie cleared.',
     schema: { example: { data: { message: 'Logged out successfully.' } } },
   })
@@ -155,7 +172,7 @@ export class AuthController {
 
   @Get('sessions')
   @ApiBearerAuth('access-token')
-  @ApiOperation({ summary: 'List the current user sessions' })
+  @ApiOperation({ summary: 'List active sessions of the current user' })
   @ApiResponse({
     status: 200,
     description: 'Sessions belonging only to the authenticated user.',
@@ -164,20 +181,40 @@ export class AuthController {
         data: [
           {
             id: 'SES-01',
+            current: true,
             userAgent: 'Swagger UI',
             ipAddress: '127.0.0.1',
             createdAt: '2026-09-18T08:00:00.000Z',
             lastUsedAt: '2026-09-18T08:00:00.000Z',
             expiresAt: '2026-09-25T08:00:00.000Z',
-            revokedAt: null,
           },
         ],
       },
     },
   })
   @UseGuards(JwtAuthGuard)
-  async sessions(@CurrentUser() user: AuthenticatedUser) {
-    return { data: await this.authService.listSessions(user.id) };
+  async sessions(@CurrentUser() user: AuthenticatedUser, @Req() request: Request) {
+    return {
+      data: await this.authService.listSessions(user.id, this.readRefreshCookie(request)),
+    };
+  }
+
+  @Delete('sessions')
+  @ApiBearerAuth('access-token')
+  @ApiOperation({ summary: 'Log out everywhere, including this device' })
+  @ApiResponse({
+    status: 200,
+    description: 'Every session and access token is revoked.',
+    schema: { example: { data: { message: 'All sessions revoked successfully.' } } },
+  })
+  @UseGuards(JwtAuthGuard)
+  async revokeAllSessions(
+    @CurrentUser() user: AuthenticatedUser,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    await this.authService.revokeAllSessions(user.id);
+    this.clearRefreshCookie(response);
+    return { data: { message: 'All sessions revoked successfully.' } };
   }
 
   @Delete('sessions/:sessionId')
@@ -199,9 +236,11 @@ export class AuthController {
   }
 
   @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthRateLimitGuard)
   @ApiOperation({ summary: 'Create a password-reset message' })
   @ApiResponse({
-    status: 201,
+    status: 200,
     description:
       'In SMTP mode Nodemailer sends the message; in mock mode it is stored in the development inbox.',
     schema: {
@@ -215,9 +254,11 @@ export class AuthController {
   }
 
   @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthRateLimitGuard)
   @ApiOperation({ summary: 'Reset the password with a 15-minute token' })
   @ApiResponse({
-    status: 201,
+    status: 200,
     description: 'Password reset and all existing sessions revoked.',
     schema: { example: { data: { message: 'Password reset successfully.' } } },
   })
@@ -244,6 +285,9 @@ export class AuthController {
 
   private clearRefreshCookie(response: Response): void {
     const cookieName = this.configService.get<string>('cookie.name') ?? 'skillbridge_refresh_token';
-    response.clearCookie(cookieName, { path: '/api/v1/auth' });
+    response.clearCookie(cookieName, {
+      path: '/api/v1/auth',
+      domain: this.configService.get<string>('cookie.domain'),
+    });
   }
 }

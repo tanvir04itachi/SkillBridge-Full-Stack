@@ -1,6 +1,6 @@
 # SkillBridge Backend
 
-NestJS 11 backend for the locally hosted SkillBridge demonstration. This first milestone implements the application foundation, authentication, mock email inbox and simulated student verification.
+NestJS 11 backend for the locally hosted SkillBridge demonstration. It currently covers accounts and login, student verification with document review, the simulated email inbox and health checks.
 
 No real university, email, payment or identity-verification service is used.
 
@@ -28,18 +28,13 @@ DATABASE_PORT=5432
 DATABASE_NAME=skillbridge
 DATABASE_USER=postgres
 DATABASE_PASSWORD=1234
-MAIL_HOST=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USER=
-MAIL_PASS=
-MAIL_FROM=""
-MAIL_SECURE=false
 MAIL_MODE=mock
+UPLOAD_DIR=./uploads
 ```
 
-`.env.example` currently sets `MAIL_MODE=smtp`. Change it to `mock` in your `.env` so that emails stay in the local simulated inbox and no email account is needed.
+`MAIL_MODE=mock` keeps every email in the local simulated inbox, so no email account is needed. `UPLOAD_DIR` is where uploaded demo documents are stored; it is never served to the web directly.
 
-Run the initial migration and demo seed:
+Run the migrations and the demo seed:
 
 ```powershell
 npm run migration:run
@@ -84,32 +79,42 @@ All seeded accounts use the password `DemoPass!123`.
 ## Useful commands
 
 ```powershell
+npm run check           # every check below, in one command
 npm run build
+npm run typecheck
 npm run format
 npm run format:check
 npm run lint
-npm test
+npm test                # unit tests
+npm run test:e2e        # end-to-end tests
 npm run test:cov
+npm run audit
 npm run migration:show
 npm run migration:revert
 ```
 
+The end-to-end tests create and replace their own databases (`skillbridge_1_e2e` and so on), so the PostgreSQL user needs permission to create databases. They never use the database named in `.env`. PostgreSQL must be running for `npm run check`, and the audit step needs an internet connection.
+
 ## Implemented endpoint groups
 
-- Registration, simulated email confirmation and login
-- Refresh-token rotation and logout
+- Registration for students and clients, simulated email confirmation and login
+- Refresh-token rotation, session list, and logout from one or all sessions
 - Password recovery through the simulated inbox
 - Current-user profile
 - Fake university listing
-- Student verification submission, resubmission, approval and rejection
+- Student verification with a demo document (PDF, JPEG or PNG, up to 10 MB), resubmission, approval and rejection
 - Development mail inbox
 - Health and readiness checks
 
 ## Security notes
 
-- Passwords are hashed with bcrypt.
+- Passwords are hashed with bcrypt. Common passwords are refused, using the [SecLists](https://github.com/danielmiessler/SecLists) 10,000-password list (MIT licence).
+- Only students and clients can register. Staff accounts come from the seed.
+- Six failed logins within an hour lock an account. Authentication endpoints are also limited per address and per account.
 - Access tokens are JWTs.
-- Refresh tokens are JWTs stored hashed in the database and sent in HttpOnly cookies.
+- Refresh tokens are JWTs stored hashed in the database and sent in HttpOnly cookies. Reusing an old one closes the session.
+- Changing a password ends every session immediately.
+- Verification documents are checked by content, viewable only by staff, logged on every view, and deleted within 30 days of the decision.
 - No real identity documents or payment details are accepted.
-- `MAIL_MODE=smtp` uses Nodemailer for confirmation and password-reset emails. For offline demo use, set `MAIL_MODE=mock`. For Gmail, use an App Password rather than a regular account password.
+- `MAIL_MODE=smtp` sends real email through Nodemailer and is optional. For Gmail, use an App Password rather than a regular account password.
 - Database synchronization is disabled; use migrations.

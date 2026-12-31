@@ -34,6 +34,9 @@ export class StudentProfile {
   @Column({ type: 'varchar', length: 40, nullable: true })
   batch!: string | null;
 
+  @Column({ name: 'graduation_date', type: 'date', nullable: true })
+  graduationDate!: string | null;
+
   @Column({ type: 'varchar', length: 1000, nullable: true })
   biography!: string | null;
 

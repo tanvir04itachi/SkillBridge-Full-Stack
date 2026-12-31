@@ -1,9 +1,12 @@
 import 'reflect-metadata';
 import 'dotenv/config';
+import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
+import { In, IsNull } from 'typeorm';
 
 import dataSource from '@/database/data-source';
 import { ClientProfile } from '@/database/entities/client-profile.entity';
+import { StoredFile } from '@/database/entities/stored-file.entity';
 import { StudentProfile } from '@/database/entities/student-profile.entity';
 import { University } from '@/database/entities/university.entity';
 import { User } from '@/database/entities/user.entity';
@@ -11,8 +14,15 @@ import { VerificationRequest } from '@/database/entities/verification-request.en
 import { Role } from '@/common/enums/role.enum';
 import { UserStatus } from '@/common/enums/user-status.enum';
 import { VerificationStatus } from '@/common/enums/verification-status.enum';
+import { LocalStorageAdapter } from '@/files/local-storage.adapter';
+
+/** Keeps demo students verified for about two years from the day the seed runs. */
+const GRADUATION_DATE = `${new Date().getFullYear() + 2}-12-31`;
 
 async function seed(): Promise<void> {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('The demo seed must not run in production.');
+  }
   await dataSource.initialize();
 
   try {
@@ -110,11 +120,17 @@ async function seed(): Promise<void> {
           studentProfileRepository.create({
             userId: student.id,
             ...profile,
+            graduationDate: GRADUATION_DATE,
             availabilityStatus: 'AVAILABLE',
           }),
         );
       }
     }
+
+    await studentProfileRepository.update(
+      { userId: In(students.map((student) => student.id)), graduationDate: IsNull() },
+      { graduationDate: GRADUATION_DATE },
+    );
 
     const clients = [
       await seedUser(userRepository, {
@@ -177,11 +193,16 @@ async function seed(): Promise<void> {
       status: VerificationStatus.PENDING,
       studentIdNumber: 'DEMO-PENDING-0001',
     });
-    await ensureVerification(verificationRepository, students[0], universities[0], {
-      status: VerificationStatus.APPROVED,
-      studentIdNumber: 'DEMO-APPROVED-0001',
-      reviewedById: admin.id,
-    });
+    for (const [index, student] of students.entries()) {
+      const university = universities.find(
+        (item) => item.id === studentProfiles[index].universityId,
+      )!;
+      await ensureVerification(verificationRepository, student, university, {
+        status: VerificationStatus.APPROVED,
+        studentIdNumber: `DEMO-APPROVED-000${index + 1}`,
+        reviewedById: admin.id,
+      });
+    }
     await ensureVerification(verificationRepository, rejectedStudent, universities[1], {
       status: VerificationStatus.REJECTED,
       studentIdNumber: 'INVALID-0001',
@@ -199,12 +220,18 @@ async function seed(): Promise<void> {
 }
 
 async function resetDemoData(): Promise<void> {
+  const storage = new LocalStorageAdapter(
+    new ConfigService({ uploads: { directory: process.env.UPLOAD_DIR ?? './uploads' } }),
+  );
+  const files = await dataSource.getRepository(StoredFile).find({ where: { deletedAt: IsNull() } });
   await dataSource.transaction(async (manager) => {
     await manager.query(`
       TRUNCATE TABLE
         "audit_logs",
         "emails",
         "verification_requests",
+        "files",
+        "policy_acceptances",
         "client_profiles",
         "student_profiles",
         "refresh_tokens",
@@ -223,9 +250,11 @@ async function resetDemoData(): Promise<void> {
       ALTER SEQUENCE "skillbridge_session_family_seq" RESTART WITH 1;
       ALTER SEQUENCE "skillbridge_verification_seq" RESTART WITH 1;
       ALTER SEQUENCE "skillbridge_email_seq" RESTART WITH 1;
-      ALTER SEQUENCE "skillbridge_audit_log_seq" RESTART WITH 1
+      ALTER SEQUENCE "skillbridge_audit_log_seq" RESTART WITH 1;
+      ALTER SEQUENCE "skillbridge_file_seq" RESTART WITH 1
     `);
   });
+  for (const file of files) await storage.delete(file.storageKey);
 
   console.log('Existing SkillBridge application data deleted and ID sequences reset.');
 }
@@ -312,14 +341,21 @@ async function ensureVerification(
   },
 ): Promise<void> {
   const existing = await repository.findOne({ where: { userId: user.id } });
-  if (existing) return;
+  if (existing) {
+    await repository.update(
+      { id: existing.id, graduationDate: IsNull() },
+      { graduationDate: GRADUATION_DATE },
+    );
+    return;
+  }
   await repository.save(
     repository.create({
       userId: user.id,
       universityId: university.id,
       studentIdNumber: input.studentIdNumber,
-      documentReference: 'demo-document-reference',
-      domainMatch: true,
+      graduationDate: GRADUATION_DATE,
+      documentFileId: null,
+      domainMatch: university.domains.includes(user.email.split('@')[1]),
       status: input.status,
       rejectionReason: input.rejectionReason ?? null,
       reviewedById: input.reviewedById ?? null,

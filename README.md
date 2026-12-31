@@ -38,7 +38,7 @@ SkillBridge is under active development.
 | Part | Status |
 |---|---|
 | Registration, login, sessions and password reset | Built |
-| Student verification with moderator review | Built (first version) |
+| Student verification with moderator review | Built |
 | Simulated email inbox and health checks | Built |
 | Jobs, bids, contracts and escrow | Designed, not built yet |
 | Reviews, disputes, messaging and admin tools | Designed, not built yet |
@@ -66,7 +66,7 @@ npm install
 cp .env.example .env
 ```
 
-Edit `.env`: set your own PostgreSQL password, and set `MAIL_MODE=mock` so emails stay in the local simulated inbox. Then:
+Edit `.env` and set your own PostgreSQL password. Emails stay in a local simulated inbox, so no email account is needed. Then:
 
 ```bash
 npm run migration:run

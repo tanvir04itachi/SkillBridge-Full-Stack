@@ -6,4 +6,5 @@ export interface AuthenticatedUser {
   role: Role;
   status: string;
   verifiedAt: Date | null;
+  graduationDate: string | null;
 }

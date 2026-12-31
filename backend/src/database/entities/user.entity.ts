@@ -52,6 +52,9 @@ export class User {
   @Column({ name: 'failed_login_count', type: 'integer', default: 0 })
   failedLoginCount!: number;
 
+  @Column({ name: 'first_failed_login_at', type: 'timestamptz', nullable: true })
+  firstFailedLoginAt!: Date | null;
+
   @Column({ name: 'locked_until', type: 'timestamptz', nullable: true })
   lockedUntil!: Date | null;
 
@@ -66,6 +69,10 @@ export class User {
 
   @Column({ name: 'password_reset_expires_at', type: 'timestamptz', nullable: true })
   passwordResetExpiresAt!: Date | null;
+
+  /** Incremented to invalidate every access token issued before the change. */
+  @Column({ name: 'token_version', type: 'integer', default: 0 })
+  tokenVersion!: number;
 
   @Column({ name: 'last_login_at', type: 'timestamptz', nullable: true })
   lastLoginAt!: Date | null;

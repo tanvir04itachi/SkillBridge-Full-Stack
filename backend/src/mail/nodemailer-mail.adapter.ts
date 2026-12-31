@@ -54,7 +54,8 @@ export class NodemailerMailAdapter implements MailPort {
         recipientEmail: message.recipientEmail,
         subject: message.subject,
         template: message.template,
-        body: message.body,
+        // The real message contains single-use links, so only the simulated inbox keeps the text.
+        body: 'Sent by SMTP. The message text is not stored.',
         sentAt: new Date(),
       }),
     );
