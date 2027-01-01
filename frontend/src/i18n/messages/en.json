@@ -1,0 +1,303 @@
+{
+  "common": {
+    "appName": "SkillBridge",
+    "tagline": "Small jobs for verified university students",
+    "loading": "Loading…",
+    "tryAgain": "Try again",
+    "cancel": "Cancel",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "skipToContent": "Skip to content",
+    "demoMoney": "Demo transaction — no real money is transferred."
+  },
+  "nav": {
+    "label": "Main",
+    "howItWorks": "How it works",
+    "logIn": "Log in",
+    "register": "Create account",
+    "dashboard": "My account",
+    "language": "Language"
+  },
+  "footer": {
+    "demo": "SkillBridge is a university demo project. All money is virtual and all accounts are fake.",
+    "label": "Legal",
+    "terms": "Terms of service",
+    "privacy": "Privacy policy"
+  },
+  "home": {
+    "title": "Earn from small jobs while you study",
+    "intro": "Local clients post short digital jobs. Verified university students send bids. The payment is held safely until the work is approved.",
+    "start": "Create an account",
+    "learn": "See how it works",
+    "flyer": {
+      "label": "Example job",
+      "example": "Example: tear off a bid to choose it",
+      "title": "Poster wanted for our book fair",
+      "body": "A3, Bangla and English, ready to print. Finished within 5 days.",
+      "budget": "Budget {min} to {max}",
+      "strip": "{name}, {amount}",
+      "waiting": "Three students sent a bid. Choose one.",
+      "chosen": "{amount} is now held for {name}. It is paid when you approve the poster.",
+      "undo": "Choose again"
+    },
+    "moneyTitle": "What happens to the payment for a {amount} job",
+    "money": {
+      "pay": "The client pays {amount} after choosing a bid.",
+      "hold": "SkillBridge holds it while the student works. Neither side can take it.",
+      "release": "The client approves the work. The student receives {student}, and {fee} is the platform fee."
+    },
+    "studentsTitle": "For students",
+    "students": {
+      "verify": "You are verified once with your student ID, so clients know who you are.",
+      "fee": "You see what you will receive before you send a bid.",
+      "limit": "You can have up to three contracts at a time, and pause new work during exams."
+    },
+    "clientsTitle": "For clients",
+    "clients": {
+      "verified": "Every student who bids is verified.",
+      "revision": "You can ask for up to three revisions.",
+      "dispute": "If you cannot agree, an administrator looks at the evidence and decides."
+    },
+    "integrityTitle": "Tutoring is welcome. Doing someone’s exam is not.",
+    "integrity": "Jobs that ask for graded assignments, theses or exam help are removed."
+  },
+  "how": {
+    "title": "How it works",
+    "intro": "A job goes through seven steps, from the first post to the review.",
+    "steps": {
+      "verify": {
+        "title": "Students are verified",
+        "text": "A student uploads a student ID card, and a moderator checks it. Use only a fake ID card in this demo."
+      },
+      "post": {
+        "title": "A client posts a job",
+        "text": "The post has a description, skills, a budget and a deadline."
+      },
+      "bid": {
+        "title": "Students send bids",
+        "text": "Each bid has a price, a delivery time and a short proposal. Other students cannot see it."
+      },
+      "fund": {
+        "title": "The client chooses and pays",
+        "text": "The payment must arrive within 72 hours. Otherwise the job opens again."
+      },
+      "work": {
+        "title": "The student delivers",
+        "text": "The client approves the work, asks for a revision or opens a dispute."
+      },
+      "release": {
+        "title": "The payment is released",
+        "text": "The student receives the price minus the 10% platform fee. Without an answer from the client, the work is approved after 7 days."
+      },
+      "review": {
+        "title": "Both sides write a review",
+        "text": "Reviews appear together, or 14 days after the contract ended."
+      }
+    },
+    "matchTitle": "How students and jobs are matched",
+    "matchIntro": "The order of recommendations comes from five facts. Nobody can pay for a better place, and gender, religion and photos are never used.",
+    "matchFactor": "Fact",
+    "matchWeight": "Weight",
+    "match": {
+      "skills": "Skills that fit the job",
+      "rating": "Rating (new students get a neutral 3.5)",
+      "budget": "Usual price compared with the budget",
+      "availability": "Availability",
+      "recency": "Recent activity"
+    },
+    "lateTitle": "When something goes wrong",
+    "late": {
+      "overdue": "If nothing is delivered by the deadline, the student has 48 more hours. After that the client can cancel and gets the full amount back.",
+      "cancel": "Both sides can agree to cancel. The client then gets the full amount back.",
+      "dispute": "In a dispute the payment stays on hold. Both sides can add evidence before an administrator decides."
+    }
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHint": "At least 10 characters, with three of these: small letter, capital letter, number, symbol.",
+    "backToLogin": "Go to log in",
+    "login": {
+      "title": "Log in",
+      "submit": "Log in",
+      "forgot": "Forgot your password?",
+      "noAccount": "New here?",
+      "register": "Create an account",
+      "code": "Two-factor code",
+      "codeHint": "Enter the 6-digit code from your authenticator app, or a recovery code.",
+      "failed": "The email or password is not correct. If you are sure they are, confirm your email first or try again in 15 minutes.",
+      "codeFailed": "This code is not correct or was already used. Wait for the next code and try again."
+    },
+    "register": {
+      "title": "Create an account",
+      "role": "What do you want to do?",
+      "student": "Find work",
+      "studentHint": "I am a university student.",
+      "client": "Hire a student",
+      "clientHint": "I have a job to post.",
+      "fullName": "Full name",
+      "organizationName": "Organisation name",
+      "emailHint": "A university address is not required.",
+      "accept": "I accept the <terms>terms of service</terms> and the <privacy>privacy policy</privacy>.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "logIn": "Log in",
+      "failed": "An account could not be created with these details. Log in if you already have an account, or use another email.",
+      "passwordRefused": "This password is too common. Choose one that is harder to guess.",
+      "doneTitle": "Confirm your email",
+      "done": "We sent a message to {email}. Open the link in it within 24 hours, then log in.",
+      "demoInbox": "In this demo, no real email is sent. An administrator can open the message in the simulated inbox."
+    },
+    "confirm": {
+      "title": "Confirm your email",
+      "intro": "One more step, and your account is ready.",
+      "submit": "Confirm my email",
+      "doneTitle": "Your email is confirmed",
+      "done": "You can log in now.",
+      "failed": "This link is not valid or is older than 24 hours. Ask for a new one below.",
+      "resendTitle": "Get a new link",
+      "resend": "Send a new link",
+      "resent": "If this account still needs confirmation, a new link is on its way."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "intro": "Enter your email. We send a link that works for 15 minutes.",
+      "submit": "Send the link",
+      "doneTitle": "Check your inbox",
+      "done": "If an account uses this email, a link is on its way."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "submit": "Save new password",
+      "doneTitle": "Your new password is saved",
+      "done": "You were logged out on every device. Log in with the new password.",
+      "failed": "This link is not valid or is older than 15 minutes. Ask for a new one.",
+      "again": "Ask for a new link",
+      "missing": "This page needs the link from the email. Open the link again, or ask for a new one."
+    }
+  },
+  "validation": {
+    "required": "Fill in this field.",
+    "email": "Enter an email address like name@example.com.",
+    "passwordLength": "Use at least 10 characters.",
+    "passwordLong": "This password is too long. Use a shorter one.",
+    "passwordClasses": "Add one more kind: small letter, capital letter, number or symbol.",
+    "tooShort": "Use at least 2 characters.",
+    "tooLong": "Use fewer characters.",
+    "accept": "Accept both documents to create an account."
+  },
+  "errors": {
+    "offline": "The server did not answer. Check that the backend is running, then try again.",
+    "tooMany": "Too many attempts. Wait one minute, then try again.",
+    "signedOut": "Your session has ended. Log in again.",
+    "notAllowed": "Your account is not allowed to do this. Go back, or log in with another account.",
+    "server": "Something failed on the server. Nothing was changed. Try again in a moment.",
+    "invalid": "Some details were not accepted. Check them and try again.",
+    "pageTitle": "This page could not be shown",
+    "notFoundTitle": "This page does not exist",
+    "notFound": "The address may be mistyped, or the page was removed.",
+    "goHome": "Go to the home page"
+  },
+  "account": {
+    "title": "Hello, {name}",
+    "logOut": "Log out",
+    "role": "Account type",
+    "roles": {
+      "STUDENT": "Student",
+      "CLIENT": "Client",
+      "MODERATOR": "Moderator",
+      "ADMIN": "Administrator"
+    },
+    "status": "Status",
+    "statuses": {
+      "PENDING_EMAIL": "Waiting for email confirmation",
+      "PENDING_VERIFICATION": "Waiting for student verification",
+      "ACTIVE": "Active",
+      "REJECTED": "Verification was not accepted",
+      "SUSPENDED": "Suspended",
+      "ALUMNI": "Graduate",
+      "ARCHIVED": "Archived",
+      "DELETED": "Deleted"
+    },
+    "emailConfirmed": "Email confirmed",
+    "organization": "Organisation",
+    "comingTitle": "The next pages are being built",
+    "coming": "Verification, jobs and contracts already work in the backend. Until their pages are ready, you can use them at {docs}.",
+    "sessions": {
+      "title": "Where you are logged in",
+      "intro": "End a session that you do not recognise, then change your password.",
+      "device": "Device",
+      "lastUsed": "Started",
+      "action": "Action",
+      "current": "This device",
+      "unknown": "Unknown device",
+      "onSystem": "{browser} on {system}",
+      "end": "End session",
+      "endLabel": "End session on {device}",
+      "endAll": "Log out everywhere",
+      "confirmTitle": "End this session?",
+      "confirmOne": "{device} will be logged out.",
+      "confirmAllTitle": "Log out everywhere?",
+      "confirmAll": "Every device is logged out, this one too.",
+      "emptyTitle": "No active sessions",
+      "emptyHint": "Log in again to start one."
+    }
+  },
+  "terms": {
+    "title": "Terms of service",
+    "version": "Version 1.0",
+    "items": {
+      "demo": {
+        "title": "This is a demo",
+        "text": "SkillBridge is a university project that runs on one computer. It is not a real service, and its contracts are not legally binding."
+      },
+      "money": {
+        "title": "Money is virtual",
+        "text": "Payments, balances and withdrawals are simulated. Never enter a real account number. The platform fee is 10% of the contract price and is taken from the student’s payment."
+      },
+      "integrity": {
+        "title": "Academic integrity",
+        "text": "You may not ask for or offer graded assignments, coursework, theses or help during an exam. Tutoring and explaining are allowed."
+      },
+      "ownership": {
+        "title": "Who owns the work",
+        "text": "The client owns the work after the full payment is released. Until then, and after a full refund, the student owns it."
+      },
+      "conduct": {
+        "title": "Conduct",
+        "text": "Fraud, harassment, fake reviews and payments outside the platform are not allowed. Accounts that break these rules can be suspended."
+      },
+      "disputes": {
+        "title": "Disputes",
+        "text": "An administrator decides after both sides can add evidence. The decision is final."
+      }
+    }
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "version": "Version 1.0",
+    "items": {
+      "collect": {
+        "title": "What we store",
+        "text": "Your name, email, profile, messages, contracts and login sessions. Students also give a student ID number, a graduation date and a picture of an ID card. In this demo, use only a fake ID card."
+      },
+      "why": {
+        "title": "Why we store it",
+        "text": "To run your account, to check that bidding students are real, and to settle disputes. Your data is never sold."
+      },
+      "who": {
+        "title": "Who can see an ID card",
+        "text": "Only moderators and administrators. Every view is recorded."
+      },
+      "long": {
+        "title": "How long we keep it",
+        "text": "ID cards are deleted within 30 days after the decision. Messages are deleted two years after a contract ends, or 90 days after the job closes if the bid did not win. Payment records are kept."
+      },
+      "erase": {
+        "title": "How to erase it",
+        "text": "You can delete your account when it has no active contract, dispute, balance or withdrawal. Personal data is removed after 90 days. Payment records stay without your name."
+      }
+    }
+  }
+}

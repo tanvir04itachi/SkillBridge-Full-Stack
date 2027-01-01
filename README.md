@@ -43,7 +43,8 @@ SkillBridge is under active development.
 | Jobs, search, matching and bids | Built |
 | Contracts, simulated escrow and wallet | Built |
 | Reviews, disputes, messaging and admin tools | Built |
-| Web frontend | Designed, not built yet |
+| Website: landing page, registration, login and account | Built, in English and Bangla |
+| Website: jobs, contracts, wallet and staff pages | Not built yet |
 
 ## Technology
 
@@ -51,8 +52,8 @@ SkillBridge is under active development.
 |---|---|
 | Backend | NestJS 11, TypeScript, TypeORM, JWT, Socket.IO, Swagger |
 | Database | PostgreSQL 16 |
-| Frontend (planned) | Next.js 16, React 19, Tailwind CSS |
-| Testing | Jest and Supertest; Playwright planned |
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS |
+| Testing | Jest, Supertest and Playwright |
 
 Every tool is free to use. No paid service, API key, cloud account or payment card is needed.
 
@@ -77,7 +78,19 @@ npm run start:dev
 
 Open **http://localhost:4000/docs** to explore the API.
 
-### Demo accounts
+## Run the website
+
+Keep the backend running. In a second terminal:
+
+```bash
+cd SkillBridge-Full-Stack/frontend
+npm install
+npm run dev
+```
+
+Open **http://localhost:3000**.
+
+## Demo accounts
 
 All accounts are fake and use the password `DemoPass!123`.
 
@@ -95,6 +108,7 @@ The [backend README](backend/README.md) lists every account and command.
 ## Documentation
 
 - [Backend README](backend/README.md): setup, commands, demo accounts and security notes
+- [Frontend README](frontend/README.md): pages, commands and folders
 - Interactive API reference: `http://localhost:4000/docs` while the backend is running
 
 ## Using it safely

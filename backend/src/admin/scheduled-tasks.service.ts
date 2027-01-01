@@ -13,11 +13,23 @@ import { DisputesService } from '@/trust/disputes.service';
 import { ReviewsService } from '@/trust/reviews.service';
 import { WellbeingService } from '@/wellbeing/wellbeing.service';
 
-const OLD_CONTRACT = `SELECT cv.id FROM conversations cv JOIN contracts c ON c.id = cv.contract_id
-  WHERE c.ended_at < now() - interval '2 years'`;
+/**
+ * Conversations whose messages are no longer kept (SRS data retention table): two years after the
+ * contract ended, or 90 days after the job closed when the bid never led to a contract. The second
+ * group stays while a report about one of its messages is undecided.
+ */
+const OLD_CONVERSATIONS = `
+  SELECT cv.id FROM conversations cv JOIN contracts c ON c.id = cv.contract_id
+  WHERE c.ended_at < now() - interval '2 years'
+  UNION ALL
+  SELECT cv.id FROM conversations cv JOIN bids b ON b.id = cv.bid_id JOIN jobs j ON j.id = b.job_id
+  WHERE cv.contract_id IS NULL AND j.status IN ('CLOSED', 'EXPIRED', 'CANCELLED')
+    AND j.updated_at < now() - interval '90 days'
+    AND NOT EXISTS (SELECT 1 FROM content_reports r JOIN messages rm ON rm.id = r.target_id
+      WHERE r.target_type = 'MESSAGE' AND r.status IN ('OPEN', 'HIDDEN')
+        AND rm.conversation_id = cv.id)`;
 
-/** Rows kept only for a limited time (SRS data retention table). Threads of bids that were never
- *  awarded are not deleted, because the project has not decided on a period for them (OI-07). */
+/** Other rows that are kept only for a limited time. */
 const EXPIRED_ROWS: Record<string, string> = {
   notifications: `DELETE FROM notifications WHERE created_at < now() - interval '12 months'`,
   'gateway payloads': `UPDATE gateway_events SET payload = NULL
@@ -84,15 +96,15 @@ export class ScheduledTasksService {
     }
   }
 
-  /** Two years after a contract ended, its messages and their files are deleted (FR-30.4). */
+  /** Deletes the messages of old conversations together with their files (FR-30.4). */
   private async deleteOldMessages(): Promise<number> {
     const files = await sql<{ id: string }>(
       this.dataSource,
       `SELECT f.id FROM messages m JOIN files f ON f.id = m.file_id
-       WHERE f.deleted_at IS NULL AND m.conversation_id IN (${OLD_CONTRACT}) LIMIT 500`,
+       WHERE f.deleted_at IS NULL AND m.conversation_id IN (${OLD_CONVERSATIONS}) LIMIT 500`,
     );
     for (const { id } of files) await this.filesService.purge(id);
-    return this.change(`DELETE FROM messages WHERE conversation_id IN (${OLD_CONTRACT})
+    return this.change(`DELETE FROM messages WHERE conversation_id IN (${OLD_CONVERSATIONS})
       AND NOT EXISTS (SELECT 1 FROM files f WHERE f.id = file_id AND f.deleted_at IS NULL)`);
   }
 
