@@ -9,6 +9,8 @@ The website of SkillBridge, in English and Bangla. Built with Next.js 16, React 
 | Landing page, how it works, terms, privacy             | `/`, `/how-it-works`, `/terms`, `/privacy`      |
 | Registration and email confirmation                    | `/register`, `/confirm-email`                   |
 | Login and password reset                               | `/login`, `/forgot-password`, `/reset-password` |
+| Job search and job page                                | `/jobs`, `/jobs/JOB-01`                         |
+| Jobs of a client, and the form in four steps           | `/client/jobs`, `/client/jobs/new`              |
 | Account overview and signed-in devices                 | `/dashboard`                                    |
 | Student verification                                   | `/student/verification`                         |
 | Verification queue for moderators and administrators   | `/admin/verification`                           |
@@ -20,7 +22,7 @@ The website of SkillBridge, in English and Bangla. Built with Next.js 16, React 
 | Simulated inbox for administrators                     | `/dev/mail-inbox`                               |
 | Demo accounts                                          | `/dev/demo-accounts`                            |
 
-Jobs, bids, contracts, wallet and the other staff pages are not built yet. Their API can be tried at `http://localhost:4000/docs`.
+Bids, contracts, wallet and the other staff pages are not built yet. Their API can be tried at `http://localhost:4000/docs`.
 
 ## Run it
 

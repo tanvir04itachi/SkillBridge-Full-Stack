@@ -5,6 +5,7 @@ import { expectAccessible, expectNoSideways, logIn } from './helpers';
 const PAGES = [
   '/',
   '/how-it-works',
+  '/jobs',
   '/terms',
   '/privacy',
   '/login',
@@ -78,6 +79,7 @@ test('keyboard users can skip to the content', async ({ page }) => {
 
 test('loads at most 200 KB of scripts for each page', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'The scripts are the same on a phone.');
+  test.setTimeout(60_000);
   for (const path of [
     '/',
     '/login',
@@ -87,10 +89,21 @@ test('loads at most 200 KB of scripts for each page', async ({ page }, info) => 
     '/student/profile',
     '/student/skills',
     '/students/STU-01',
+    '/jobs',
+    '/jobs/JOB-01',
+    '/client/jobs',
+    '/client/jobs/new',
+    '/client/jobs/JOB-12/edit',
+    '/client/jobs/JOB-12/edit?step=skills',
   ]) {
     if (path === '/dashboard') {
       await logIn(page, 'student.one@aiub.demo');
       await expect(page).toHaveURL(path);
+    }
+    if (path === '/client/jobs') {
+      await page.context().clearCookies();
+      await logIn(page, 'client.two@skillbridge.demo');
+      await expect(page).toHaveURL('/dashboard');
     }
     let bytes = 0;
     const session = await page.context().newCDPSession(page);

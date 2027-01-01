@@ -191,3 +191,49 @@ export interface PendingCertificate extends PendingItem {
   skillName: string;
   fileId: string;
 }
+
+export type JobStatus =
+  'DRAFT' | 'OPEN' | 'BIDDING_CLOSED' | 'AWARDED' | 'CLOSED' | 'EXPIRED' | 'CANCELLED';
+
+export interface JobSkill {
+  skillId: string;
+  name: string;
+  /** Importance, from 1 to 5. */
+  weight: number;
+}
+
+export interface JobFile {
+  fileId: string;
+  name: string;
+  sizeBytes: number;
+}
+
+/** Only a published job has all of the values that can be null here. */
+export interface Job {
+  id: string;
+  clientId: string;
+  title: string;
+  description: string | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  budgetMinPoisha: number | null;
+  budgetMaxPoisha: number | null;
+  deadlineAt: string | null;
+  status: JobStatus;
+  publishedAt: string | null;
+  skills: JobSkill[];
+  attachments: JobFile[];
+  bidCount: string | number;
+  client: {
+    id: string;
+    organizationName: string;
+    ratingAverage: string | number;
+    ratingCount: number;
+  };
+  /** Only the owner and staff receive these two. */
+  moderationStatus?: ReviewState | null;
+  isHidden?: boolean;
+  /** Only in lists that are sorted by match score. */
+  matchScore?: number;
+  matchReasons?: { factor: 'skills' | 'rating' | 'budget' | 'availability' | 'recency' }[];
+}
