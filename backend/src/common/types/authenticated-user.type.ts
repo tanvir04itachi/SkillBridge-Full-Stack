@@ -7,4 +7,5 @@ export interface AuthenticatedUser {
   status: string;
   verifiedAt: Date | null;
   graduationDate: string | null;
+  twoFactorEnabled: boolean;
 }

@@ -11,6 +11,8 @@ import { UsersModule } from '@/users/users.module';
 import { accountTracker } from '@/auth/auth-rate-limit.guard';
 import { AuthController } from '@/auth/auth.controller';
 import { AuthService } from '@/auth/auth.service';
+import { TwoFactorController } from '@/auth/two-factor.controller';
+import { TwoFactorService } from '@/auth/two-factor.service';
 import { JwtStrategy } from '@/auth/strategies/jwt.strategy';
 
 @Module({
@@ -45,8 +47,8 @@ import { JwtStrategy } from '@/auth/strategies/jwt.strategy';
     UsersModule,
     MailModule,
   ],
-  controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
-  exports: [AuthService, JwtStrategy],
+  controllers: [AuthController, TwoFactorController],
+  providers: [AuthService, TwoFactorService, JwtStrategy],
+  exports: [AuthService, JwtStrategy, JwtModule],
 })
 export class AuthModule {}

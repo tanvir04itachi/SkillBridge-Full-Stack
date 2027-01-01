@@ -13,9 +13,12 @@ export class LoginDto {
   @MaxLength(128)
   password!: string;
 
-  @ApiPropertyOptional({ example: '123456', description: 'Reserved for future 2FA support.' })
+  @ApiPropertyOptional({
+    example: '123456',
+    description: 'Authenticator code or recovery code, when two-factor login is on.',
+  })
   @IsOptional()
   @IsString()
-  @MaxLength(10)
+  @MaxLength(20)
   twoFactorCode?: string;
 }
