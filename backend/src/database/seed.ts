@@ -1,12 +1,11 @@
 import 'reflect-metadata';
 import 'dotenv/config';
-import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
 import * as bcrypt from 'bcrypt';
 import { In, IsNull } from 'typeorm';
 
 import dataSource from '@/database/data-source';
 import { ClientProfile } from '@/database/entities/client-profile.entity';
-import { StoredFile } from '@/database/entities/stored-file.entity';
 import { StudentProfile } from '@/database/entities/student-profile.entity';
 import { University } from '@/database/entities/university.entity';
 import { User } from '@/database/entities/user.entity';
@@ -14,21 +13,21 @@ import { VerificationRequest } from '@/database/entities/verification-request.en
 import { Role } from '@/common/enums/role.enum';
 import { UserStatus } from '@/common/enums/user-status.enum';
 import { VerificationStatus } from '@/common/enums/verification-status.enum';
-import { LocalStorageAdapter } from '@/files/local-storage.adapter';
+import { DEMO_PASSWORD, DEMO_STAFF } from '@/database/seeds/demo-accounts';
+import { DemoPeople, seedCatalogue, seedMarketplace } from '@/database/seeds/marketplace';
+import { resetDemoData } from '@/database/seeds/reset';
+import { CryptoService } from '@/platform/crypto.service';
 
 /** Keeps demo students verified for about two years from the day the seed runs. */
 const GRADUATION_DATE = `${new Date().getFullYear() + 2}-12-31`;
 
-async function seed(): Promise<void> {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('The demo seed must not run in production.');
-  }
+async function seedAccounts(): Promise<DemoPeople> {
   await dataSource.initialize();
 
   try {
     await dataSource.runMigrations();
     if (process.argv.includes('--reset')) {
-      await resetDemoData();
+      await resetDemoData(dataSource);
     }
 
     const userRepository = dataSource.getRepository(User);
@@ -49,13 +48,13 @@ async function seed(): Promise<void> {
     ];
 
     const admin = await seedUser(userRepository, {
-      email: 'admin@skillbridge.demo',
+      email: DEMO_STAFF.admin.email,
       fullName: 'SkillBridge Demo Admin',
       role: Role.ADMIN,
       status: UserStatus.ACTIVE,
     });
-    await seedUser(userRepository, {
-      email: 'moderator@skillbridge.demo',
+    const moderator = await seedUser(userRepository, {
+      email: DEMO_STAFF.moderator.email,
       fullName: 'SkillBridge Demo Moderator',
       role: Role.MODERATOR,
       status: UserStatus.ACTIVE,
@@ -88,27 +87,18 @@ async function seed(): Promise<void> {
         programme: 'Computer Science and Engineering',
         batch: '2022',
         biography: 'Frontend developer focused on accessible React applications.',
-        ratingAverage: 4.8,
-        ratingCount: 8,
-        completedContractCount: 8,
       },
       {
         universityId: universities[1].id,
         programme: 'Software Engineering',
         batch: '2023',
         biography: 'Backend developer experienced with NestJS and PostgreSQL.',
-        ratingAverage: 4.6,
-        ratingCount: 5,
-        completedContractCount: 5,
       },
       {
         universityId: universities[0].id,
         programme: 'Computer Science and Engineering',
         batch: '2021',
         biography: 'UI/UX designer and developer building practical product prototypes.',
-        ratingAverage: 4.9,
-        ratingCount: 11,
-        completedContractCount: 11,
       },
     ];
 
@@ -210,53 +200,11 @@ async function seed(): Promise<void> {
       reviewedById: admin.id,
     });
 
-    console.log(
-      `SkillBridge demo seed completed: ${universities.length} universities, ` +
-        `${students.length + 2} students, ${clients.length} clients, 1 moderator and 1 administrator.`,
-    );
+    await seedCatalogue(dataSource);
+    return { admin, moderator, students, clients };
   } finally {
     await dataSource.destroy();
   }
-}
-
-async function resetDemoData(): Promise<void> {
-  const storage = new LocalStorageAdapter(
-    new ConfigService({ uploads: { directory: process.env.UPLOAD_DIR ?? './uploads' } }),
-  );
-  const files = await dataSource.getRepository(StoredFile).find({ where: { deletedAt: IsNull() } });
-  await dataSource.transaction(async (manager) => {
-    await manager.query(`
-      TRUNCATE TABLE
-        "audit_logs",
-        "emails",
-        "verification_requests",
-        "files",
-        "policy_acceptances",
-        "client_profiles",
-        "student_profiles",
-        "refresh_tokens",
-        "universities",
-        "users"
-      RESTART IDENTITY CASCADE
-    `);
-
-    await manager.query(`
-      ALTER SEQUENCE "skillbridge_user_student_seq" RESTART WITH 1;
-      ALTER SEQUENCE "skillbridge_user_client_seq" RESTART WITH 1;
-      ALTER SEQUENCE "skillbridge_user_moderator_seq" RESTART WITH 1;
-      ALTER SEQUENCE "skillbridge_user_admin_seq" RESTART WITH 1;
-      ALTER SEQUENCE "skillbridge_university_seq" RESTART WITH 1;
-      ALTER SEQUENCE "skillbridge_session_seq" RESTART WITH 1;
-      ALTER SEQUENCE "skillbridge_session_family_seq" RESTART WITH 1;
-      ALTER SEQUENCE "skillbridge_verification_seq" RESTART WITH 1;
-      ALTER SEQUENCE "skillbridge_email_seq" RESTART WITH 1;
-      ALTER SEQUENCE "skillbridge_audit_log_seq" RESTART WITH 1;
-      ALTER SEQUENCE "skillbridge_file_seq" RESTART WITH 1
-    `);
-  });
-  for (const file of files) await storage.delete(file.storageKey);
-
-  console.log('Existing SkillBridge application data deleted and ID sequences reset.');
 }
 
 async function seedUniversity(
@@ -286,7 +234,7 @@ async function seedUser(
     user = await repository.save(
       repository.create({
         email: input.email.toLowerCase(),
-        passwordHash: await bcrypt.hash('DemoPass!123', 12),
+        passwordHash: await bcrypt.hash(DEMO_PASSWORD, 12),
         fullName: input.fullName,
         role: input.role,
         status: input.status,
@@ -364,6 +312,70 @@ async function ensureVerification(
       reviewedAt: input.status === VerificationStatus.PENDING ? null : new Date(),
     }),
   );
+}
+
+/** Staff must use two-factor login, so the demo staff get a known secret (npm run demo:code). */
+async function enableStaffTwoFactor(
+  cryptoService: CryptoService,
+  staff: [User, string][],
+): Promise<void> {
+  for (const [user, secret] of staff) {
+    await dataSource.getRepository(User).update(
+      { id: user.id, totpEnabledAt: IsNull() },
+      {
+        totpSecret: cryptoService.encrypt(secret, `totp:${user.id}`),
+        totpEnabledAt: new Date(),
+      },
+    );
+  }
+}
+
+/** Replaces the made-up ratings of older seeds with the real result of each profile. */
+async function recalculateProfiles(): Promise<void> {
+  for (const [table, column] of [
+    ['student_profiles', 'student_id'],
+    ['client_profiles', 'client_id'],
+  ]) {
+    await dataSource.query(`
+      UPDATE ${table} p SET
+        rating_average = COALESCE((SELECT round(avg(rating), 2) FROM reviews
+          WHERE reviewee_id = p.user_id AND published_at IS NOT NULL AND hidden_at IS NULL), 0),
+        rating_count = (SELECT count(*) FROM reviews
+          WHERE reviewee_id = p.user_id AND published_at IS NOT NULL AND hidden_at IS NULL),
+        completed_contract_count = (SELECT count(*) FROM contracts
+          WHERE ${column} = p.user_id AND status = 'COMPLETED')`);
+  }
+}
+
+async function seed(): Promise<void> {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('The demo seed must not run in production.');
+  }
+  const people = await seedAccounts();
+
+  // The seed delivers the queue itself and sends every message to the simulated inbox only.
+  Object.assign(process.env, { BACKGROUND_JOBS: 'false', MAIL_MODE: 'mock' });
+  const { AppModule } = await import('@/app.module');
+  const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error'] });
+  await dataSource.initialize();
+  try {
+    await enableStaffTwoFactor(app.get(CryptoService), [
+      [people.admin, DEMO_STAFF.admin.totpSecret],
+      [people.moderator, DEMO_STAFF.moderator.totpSecret],
+    ]);
+    await recalculateProfiles();
+    await seedMarketplace(app, people);
+    const [totals] = await dataSource.query(`SELECT
+      (SELECT count(*) FROM users) AS users, (SELECT count(*) FROM jobs) AS jobs,
+      (SELECT count(*) FROM contracts) AS contracts, (SELECT count(*) FROM reviews) AS reviews`);
+    console.log(
+      `SkillBridge demo seed completed: ${totals.users} accounts, ${totals.jobs} jobs, ` +
+        `${totals.contracts} contracts and ${totals.reviews} reviews.`,
+    );
+  } finally {
+    await dataSource.destroy();
+    await app.close();
+  }
 }
 
 void seed().catch((error: unknown) => {

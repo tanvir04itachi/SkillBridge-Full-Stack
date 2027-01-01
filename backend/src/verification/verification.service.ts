@@ -26,6 +26,7 @@ import { StudentProfile } from '@/database/entities/student-profile.entity';
 import { User } from '@/database/entities/user.entity';
 import { VerificationRequest } from '@/database/entities/verification-request.entity';
 import { FilesService, UploadedContent } from '@/files/files.service';
+import { DomainEvents } from '@/platform/domain-events.service';
 import { MailService } from '@/mail/mail.service';
 import { UniversitiesService } from '@/universities/universities.service';
 import { UsersService } from '@/users/users.service';
@@ -58,6 +59,7 @@ export class VerificationService {
     private readonly usersService: UsersService,
     private readonly filesService: FilesService,
     private readonly mailService: MailService,
+    private readonly domainEvents: DomainEvents,
     @Inject(UNIVERSITY_VERIFICATION_PORT)
     private readonly universityVerification: UniversityVerificationPort,
   ) {}
@@ -317,9 +319,17 @@ export class VerificationService {
           ...(locked.rejectionReason ? { reason: locked.rejectionReason } : {}),
         },
       });
+      const isApproved = !locked.rejectionReason;
+      await this.domainEvents.publish(
+        manager,
+        isApproved ? 'verification.approved' : 'verification.rejected',
+        [locked.userId],
+        isApproved ? {} : { reason: locked.rejectionReason },
+      );
       return { user: account, notice: result };
     });
 
+    this.domainEvents.signal('matching.changed', undefined);
     try {
       await this.mailService.send({
         userId: user.id,

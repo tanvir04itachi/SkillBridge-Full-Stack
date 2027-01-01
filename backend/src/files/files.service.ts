@@ -13,10 +13,20 @@ import { Readable } from 'node:stream';
 import { EntityManager, Repository } from 'typeorm';
 
 import { StoredFile } from '@/database/entities/stored-file.entity';
-import { detectFileType, FileType } from '@/files/file-type';
+import { detectFileType, detectUploadType, FileType } from '@/files/file-type';
 import { STORAGE_PORT, StoragePort } from '@/files/ports/storage.port';
 
-export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
+const MEGABYTE = 1024 * 1024;
+export const MAX_DOCUMENT_BYTES = 10 * MEGABYTE;
+
+export interface UploadLimits {
+  maxFiles: number;
+  maxTotalBytes: number;
+}
+
+export const SUBMISSION_LIMITS: UploadLimits = { maxFiles: 10, maxTotalBytes: 100 * MEGABYTE };
+export const EVIDENCE_LIMITS: UploadLimits = { maxFiles: 5, maxTotalBytes: 50 * MEGABYTE };
+export const ATTACHMENT_LIMITS: UploadLimits = { maxFiles: 1, maxTotalBytes: 20 * MEGABYTE };
 
 export interface UploadedContent {
   originalname: string;
@@ -54,9 +64,54 @@ export class FilesService {
     return {
       ...type,
       storageKey: await this.storage.put(file.buffer, type.extension),
-      originalName: basename(file.originalname).slice(0, 255) || `document.${type.extension}`,
+      originalName: this.cleanName(file, type),
       sizeBytes: file.size,
     };
+  }
+
+  /**
+   * Checks and stores uploads, then runs the work that records them.
+   * If the work fails, the stored content is removed again.
+   */
+  async withUploads<T>(
+    files: UploadedContent[],
+    limits: UploadLimits,
+    work: (stored: StoredContent[]) => Promise<T>,
+  ): Promise<T> {
+    if (files.length > limits.maxFiles) {
+      throw new BadRequestException(`Attach at most ${limits.maxFiles} file(s).`);
+    }
+    const total = files.reduce((sum, file) => sum + file.size, 0);
+    if (total > limits.maxTotalBytes) {
+      const megabytes = limits.maxTotalBytes / 1024 / 1024;
+      throw new PayloadTooLargeException(`Files must not exceed ${megabytes} MB in total.`);
+    }
+    const checked = files.map((file) => {
+      const type = detectUploadType(file.buffer, file.originalname);
+      if (file.size === 0 || !type) {
+        throw new UnsupportedMediaTypeException(
+          `"${basename(file.originalname)}" is not an accepted file. Use an image, PDF, ` +
+            'Office document, MP3, MP4 or plain text file. Archives, scripts and programs are refused.',
+        );
+      }
+      return { file, type };
+    });
+
+    const stored: StoredContent[] = [];
+    try {
+      for (const { file, type } of checked) {
+        stored.push({
+          ...type,
+          storageKey: await this.storage.put(file.buffer, type.extension),
+          originalName: this.cleanName(file, type),
+          sizeBytes: file.size,
+        });
+      }
+      return await work(stored);
+    } catch (error) {
+      for (const content of stored) await this.discard(content);
+      throw error;
+    }
   }
 
   /** Creates the database record inside the caller's transaction. */
@@ -92,6 +147,15 @@ export class FilesService {
     const stream = file && !file.deletedAt ? await this.storage.get(file.storageKey) : null;
     if (!file || !stream) throw new NotFoundException('The file is no longer available.');
     return { file, stream };
+  }
+
+  /** Multer reads names as Latin-1, so names in Bangla and other scripts are converted back. */
+  private cleanName(file: UploadedContent, type: FileType): string {
+    const decoded = Buffer.from(file.originalname, 'latin1').toString('utf8');
+    const name = decoded.includes('\uFFFD') ? file.originalname : decoded;
+    // eslint-disable-next-line no-control-regex
+    const safe = basename(name).replace(/[\u0000-\u001f\u007f]/g, '');
+    return safe.slice(-200) || `file.${type.extension}`;
   }
 
   /** Permanently deletes the content and the original name; the record shows when it happened. */

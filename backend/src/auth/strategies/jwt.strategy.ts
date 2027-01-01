@@ -44,6 +44,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       status: user.status,
       verifiedAt: user.verifiedAt,
       graduationDate: user.studentProfile?.graduationDate ?? null,
+      twoFactorEnabled: user.totpEnabledAt !== null,
     };
   }
 }

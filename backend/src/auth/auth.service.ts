@@ -26,6 +26,8 @@ import { PolicyAcceptance } from '@/database/entities/policy-acceptance.entity';
 import { RefreshToken } from '@/database/entities/refresh-token.entity';
 import { StudentProfile } from '@/database/entities/student-profile.entity';
 import { User } from '@/database/entities/user.entity';
+import { DomainEvents } from '@/platform/domain-events.service';
+import { TwoFactorService } from '@/auth/two-factor.service';
 import { MailService } from '@/mail/mail.service';
 import { MailMessage } from '@/mail/ports/mail.port';
 import { LOCK_MINUTES, PublicUser, UsersService } from '@/users/users.service';
@@ -88,6 +90,8 @@ export class AuthService {
     @InjectRepository(RefreshToken)
     private readonly refreshTokenRepository: Repository<RefreshToken>,
     private readonly dataSource: DataSource,
+    private readonly twoFactorService: TwoFactorService,
+    private readonly domainEvents: DomainEvents,
   ) {}
 
   async register(dto: RegisterDto): Promise<{ message: string; user: PublicUser }> {
@@ -201,19 +205,18 @@ export class AuthService {
       throw new UnauthorizedException(LOGIN_FAILED);
     }
 
-    if (!passwordMatches) {
-      if (await this.usersService.recordFailedLogin(user.id)) {
-        await this.sendMail({
-          userId: user.id,
-          recipientEmail: user.email,
-          subject: 'Your SkillBridge account is temporarily locked',
-          template: 'account-locked',
-          body:
-            `There were several failed login attempts, so your account is locked for ${LOCK_MINUTES} minutes.\n\n` +
-            'If this was not you, reset your password.',
+    if (!passwordMatches) await this.rejectLogin(user, LOGIN_FAILED);
+    if (user.totpEnabledAt) {
+      if (!dto.twoFactorCode) {
+        throw new UnauthorizedException({
+          type: 'https://skillbridge.local/problems/two-factor-required',
+          title: 'Two-factor code required',
+          message: 'Enter the code from your authenticator app, or a recovery code.',
         });
       }
-      throw new UnauthorizedException(LOGIN_FAILED);
+      if (!(await this.twoFactorService.verifyLogin(user.id, dto.twoFactorCode))) {
+        await this.rejectLogin(user, 'The two-factor code is not correct or was already used.');
+      }
     }
 
     await this.usersService.recordSuccessfulLogin(user.id);
@@ -318,6 +321,13 @@ export class AuthService {
       await this.revokeSessions(manager, { userId });
       await this.usersService.invalidateAccessTokens(userId, manager);
     });
+    this.domainEvents.signal('account.closed', { userId });
+  }
+
+  /** Ends every session as part of a larger change, such as a suspension. */
+  async closeAccountSessions(manager: EntityManager, userId: string): Promise<void> {
+    await this.revokeSessions(manager, { userId });
+    await this.usersService.invalidateAccessTokens(userId, manager);
   }
 
   async forgotPassword(dto: ForgotPasswordDto): Promise<{ message: string }> {
@@ -359,6 +369,22 @@ export class AuthService {
       throw new UnauthorizedException('The reset link is invalid or expired. Request a new one.');
     }
     return { message: 'Password reset successfully. Log in with your new password.' };
+  }
+
+  /** Counts the failure, warns the owner when it locks the account, and always throws. */
+  private async rejectLogin(user: User, message: string): Promise<never> {
+    if (await this.usersService.recordFailedLogin(user.id)) {
+      await this.sendMail({
+        userId: user.id,
+        recipientEmail: user.email,
+        subject: 'Your SkillBridge account is temporarily locked',
+        template: 'account-locked',
+        body:
+          `There were several failed login attempts, so your account is locked for ${LOCK_MINUTES} minutes.\n\n` +
+          'If this was not you, reset your password.',
+      });
+    }
+    throw new UnauthorizedException(message);
   }
 
   private async issueTokens(

@@ -74,6 +74,20 @@ export class User {
   @Column({ name: 'token_version', type: 'integer', default: 0 })
   tokenVersion!: number;
 
+  /** Encrypted with AES-256-GCM. Two-factor login is active only when `totpEnabledAt` is set. */
+  @Column({ name: 'totp_secret', type: 'varchar', length: 255, nullable: true, select: false })
+  totpSecret!: string | null;
+
+  @Column({ name: 'totp_enabled_at', type: 'timestamptz', nullable: true })
+  totpEnabledAt!: Date | null;
+
+  /** Restored when a suspension ends. */
+  @Column({ name: 'status_before_suspension', type: 'varchar', length: 30, nullable: true })
+  statusBeforeSuspension!: UserStatus | null;
+
+  @Column({ name: 'anonymised_at', type: 'timestamptz', nullable: true })
+  anonymisedAt!: Date | null;
+
   @Column({ name: 'last_login_at', type: 'timestamptz', nullable: true })
   lastLoginAt!: Date | null;
 

@@ -55,6 +55,19 @@ export class StudentProfile {
   @Column({ name: 'completed_contract_count', type: 'integer', default: 0 })
   completedContractCount!: number;
 
+  @Column({ name: 'withdrawn_contract_count', type: 'integer', default: 0 })
+  withdrawnContractCount!: number;
+
+  @Column({ name: 'missed_deadline_count', type: 'integer', default: 0 })
+  missedDeadlineCount!: number;
+
+  /** Set by an administrator; replaces the platform limit for this student. */
+  @Column({ name: 'contract_cap', type: 'integer', nullable: true })
+  contractCap!: number | null;
+
+  @Column({ name: 'hidden_at', type: 'timestamptz', nullable: true })
+  hiddenAt!: Date | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 

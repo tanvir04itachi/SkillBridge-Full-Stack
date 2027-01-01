@@ -40,6 +40,9 @@ const PROBLEMS: Record<number, { slug: string; title: string }> = {
   503: { slug: 'service-unavailable', title: 'Service unavailable' },
 };
 
+const SERVER_ERROR = { slug: 'internal-server-error', title: 'Internal server error' };
+const REQUEST_ERROR = { slug: 'request-error', title: 'Request failed' };
+
 /** Turns class-validator output into the field errors used by the API contract. */
 export function validationException(errors: ValidationError[]): BadRequestException {
   const flatten = (items: ValidationError[], prefix = ''): FieldError[] =>
@@ -81,17 +84,22 @@ export class HttpExceptionProblemFilter implements ExceptionFilter {
       return;
     }
 
+    const problem = this.toProblem(exception, status, request.path, correlationId);
+    response.status(status).type('application/problem+json').json(problem);
+  }
+
+  private toProblem(
+    exception: unknown,
+    status: number,
+    instance: string,
+    correlationId: string | undefined,
+  ): ProblemResponse {
     const raw = exception instanceof HttpException ? exception.getResponse() : undefined;
     const body = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
-    const known = PROBLEMS[status];
-    const problem: ProblemResponse = {
-      type:
-        this.text(body.type) ??
-        `https://skillbridge.local/problems/${known?.slug ?? (status >= 500 ? 'internal-server-error' : 'request-error')}`,
-      title:
-        this.text(body.title) ??
-        known?.title ??
-        (status >= 500 ? 'Internal server error' : 'Request failed'),
+    const known = PROBLEMS[status] ?? (status >= 500 ? SERVER_ERROR : REQUEST_ERROR);
+    return {
+      type: this.text(body.type) ?? `https://skillbridge.local/problems/${known.slug}`,
+      title: this.text(body.title) ?? known.title,
       status,
       detail:
         this.text(body.detail) ??
@@ -100,12 +108,10 @@ export class HttpExceptionProblemFilter implements ExceptionFilter {
         (status >= 500
           ? 'An unexpected error occurred. Try again later.'
           : 'The request could not be completed.'),
-      instance: request.path,
+      instance,
       correlationId,
+      ...(Array.isArray(body.errors) ? { errors: body.errors as FieldError[] } : {}),
     };
-    if (Array.isArray(body.errors)) problem.errors = body.errors as FieldError[];
-
-    response.status(status).type('application/problem+json').json(problem);
   }
 
   /** Express body parsers throw plain errors that carry a 4xx status, such as malformed JSON. */

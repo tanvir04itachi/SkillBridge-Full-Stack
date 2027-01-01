@@ -19,7 +19,12 @@ export function validateEnvironment(config: Record<string, unknown>): Record<str
   }
 
   if (config.NODE_ENV === 'production') {
-    for (const name of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']) {
+    for (const name of [
+      'JWT_ACCESS_SECRET',
+      'JWT_REFRESH_SECRET',
+      'DATA_ENCRYPTION_KEY',
+      'PAYMENT_WEBHOOK_SECRET',
+    ]) {
       const secret = String(config[name] ?? '');
       if (secret.length < MIN_SECRET_LENGTH || DEVELOPMENT_SECRET_PATTERN.test(secret)) {
         throw new Error(`${name} must be a private random value of at least 32 characters.`);

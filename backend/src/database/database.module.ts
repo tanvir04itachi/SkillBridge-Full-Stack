@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'node:path';
 
+import '@/database/pg-types';
 import { entities } from '@/database/entities/registry';
 
 @Module({

@@ -8,6 +8,8 @@ import { Role } from '@/common/enums/role.enum';
 import { UserStatus } from '@/common/enums/user-status.enum';
 import { RefreshToken } from '@/database/entities/refresh-token.entity';
 import { User } from '@/database/entities/user.entity';
+import { DomainEvents } from '@/platform/domain-events.service';
+import { TwoFactorService } from '@/auth/two-factor.service';
 import { MailService } from '@/mail/mail.service';
 import { UsersService } from '@/users/users.service';
 
@@ -50,6 +52,8 @@ describe('AuthService', () => {
       mail as unknown as MailService,
       {} as Repository<RefreshToken>,
       {} as DataSource,
+      {} as TwoFactorService,
+      {} as DomainEvents,
     );
     return { service, users, mail };
   };

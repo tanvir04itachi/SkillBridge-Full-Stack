@@ -13,7 +13,9 @@ describe('RolesGuard', () => {
     const context = {
       getHandler: jest.fn(),
       getClass: jest.fn(),
-      switchToHttp: () => ({ getRequest: () => ({ user: { role: Role.ADMIN } }) }),
+      switchToHttp: () => ({
+        getRequest: () => ({ user: { role: Role.ADMIN, twoFactorEnabled: true } }),
+      }),
     } as unknown as ExecutionContext;
 
     expect(guard.canActivate(context)).toBe(true);
@@ -31,5 +33,20 @@ describe('RolesGuard', () => {
     } as unknown as ExecutionContext;
 
     expect(guard.canActivate(context)).toBe(false);
+  });
+
+  it('refuses staff who have not turned on two-factor login', () => {
+    const reflector = {
+      getAllAndOverride: jest.fn().mockReturnValue([Role.ADMIN]),
+    } as unknown as Reflector;
+    const context = {
+      getHandler: jest.fn(),
+      getClass: jest.fn(),
+      switchToHttp: () => ({
+        getRequest: () => ({ user: { role: Role.ADMIN, twoFactorEnabled: false } }),
+      }),
+    } as unknown as ExecutionContext;
+
+    expect(() => new RolesGuard(reflector).canActivate(context)).toThrow(/two-factor/);
   });
 });

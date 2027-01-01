@@ -8,3 +8,8 @@ export * from '@/database/entities/student-profile.entity';
 export * from '@/database/entities/university.entity';
 export * from '@/database/entities/user.entity';
 export * from '@/database/entities/verification-request.entity';
+export * from '@/database/entities/marketplace.entities';
+export * from '@/database/entities/money.entities';
+export * from '@/database/entities/platform.entities';
+export * from '@/database/entities/student.entities';
+export * from '@/database/entities/trust.entities';

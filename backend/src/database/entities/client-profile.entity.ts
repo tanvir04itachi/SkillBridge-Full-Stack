@@ -43,6 +43,9 @@ export class ClientProfile {
   @Column({ name: 'completed_contract_count', type: 'integer', default: 0 })
   completedContractCount!: number;
 
+  @Column({ name: 'hidden_at', type: 'timestamptz', nullable: true })
+  hiddenAt!: Date | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 

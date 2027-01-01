@@ -40,15 +40,16 @@ SkillBridge is under active development.
 | Registration, login, sessions and password reset | Built |
 | Student verification with moderator review | Built |
 | Simulated email inbox and health checks | Built |
-| Jobs, bids, contracts and escrow | Designed, not built yet |
-| Reviews, disputes, messaging and admin tools | Designed, not built yet |
+| Jobs, search, matching and bids | Built |
+| Contracts, simulated escrow and wallet | Built |
+| Reviews, disputes, messaging and admin tools | Built |
 | Web frontend | Designed, not built yet |
 
 ## Technology
 
 | Layer | Tools |
 |---|---|
-| Backend | NestJS 11, TypeScript, TypeORM, JWT, Swagger |
+| Backend | NestJS 11, TypeScript, TypeORM, JWT, Socket.IO, Swagger |
 | Database | PostgreSQL 16 |
 | Frontend (planned) | Next.js 16, React 19, Tailwind CSS |
 | Testing | Jest and Supertest; Playwright planned |
@@ -86,6 +87,8 @@ All accounts are fake and use the password `DemoPass!123`.
 | Moderator | `moderator@skillbridge.demo` |
 | Student | `student.one@aiub.demo` |
 | Client | `client.one@skillbridge.demo` |
+
+The administrator and the moderator also need a two-factor code: run `npm run demo:code` to see it.
 
 The [backend README](backend/README.md) lists every account and command.
 

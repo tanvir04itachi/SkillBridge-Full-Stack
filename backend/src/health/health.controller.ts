@@ -2,10 +2,15 @@ import { Controller, Get, HttpException, HttpStatus } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { DataSource } from 'typeorm';
 
+import { QueueService } from '@/platform/queue.service';
+
 @Controller('health')
 @ApiTags('System')
 export class HealthController {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly queueService: QueueService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Check whether the API process is running' })
@@ -33,11 +38,13 @@ export class HealthController {
   }
 
   @Get('readiness')
-  @ApiOperation({ summary: 'Check whether the API can reach PostgreSQL' })
+  @ApiOperation({ summary: 'Check the database and the background queue' })
   @ApiResponse({
     status: 200,
     description: 'Database is reachable.',
-    schema: { example: { data: { status: 'ready', database: 'up' } } },
+    schema: {
+      example: { data: { status: 'ready', database: 'up', queue: { pending: 0, dead: 0 } } },
+    },
   })
   @ApiResponse({
     status: 503,
@@ -57,7 +64,8 @@ export class HealthController {
         throw new Error('Database is not initialized.');
       }
       await this.dataSource.query('SELECT 1');
-      return { data: { status: 'ready', database: 'up' } };
+      const queue = await this.queueService.depth();
+      return { data: { status: 'ready', database: 'up', queue } };
     } catch {
       throw new HttpException(
         {

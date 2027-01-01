@@ -9,7 +9,7 @@ import { configureApp } from '@/app.setup';
 import { swaggerExamples } from '@/common/swagger/swagger-examples';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { rawBody: true });
   const configService = app.get(ConfigService);
   const port = configService.get<number>('port') ?? 4000;
 
@@ -30,8 +30,11 @@ function setupSwagger(app: INestApplication): void {
         '### Quick demo workflow',
         '1. Run `POST /api/v1/auth/login` with `student.one@aiub.demo` / `DemoPass!123`.',
         '2. Copy the returned `data.accessToken` and click **Authorize**. Enter `Bearer <accessToken>`.',
-        '3. Try `GET /api/v1/me`, `GET /api/v1/universities`, or the verification endpoints.',
-        '4. For a new account, register and inspect confirmation/reset messages through the admin-only mail inbox.',
+        '3. Try `GET /api/v1/me/recommended-jobs`, `GET /api/v1/contracts` or `GET /api/v1/wallet`.',
+        '4. Staff accounts need a `twoFactorCode`. Print the current codes with `npm run demo:code`.',
+        '5. For a new account, register and inspect confirmation/reset messages through the admin-only mail inbox.',
+        '',
+        'Money is virtual. Amounts are whole poisha (100 poisha = BDT 1). Requests that move money need an `Idempotency-Key` header.',
         '',
         '**Seed password for all demo accounts:** `DemoPass!123`',
         '**Refresh token:** stored in the `skillbridge_refresh_token` HttpOnly cookie.',

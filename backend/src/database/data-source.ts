@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import 'dotenv/config';
 import { DataSource } from 'typeorm';
 
+import '@/database/pg-types';
 import { entities } from '@/database/entities/registry';
 
 const dataSource = new DataSource({
