@@ -24,8 +24,8 @@ export default function HomePage() {
           <p className="mt-5 max-w-xl text-xl">{t('intro')}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/register">{t('start')}</ButtonLink>
-            <ButtonLink href="/how-it-works" variant="secondary">
-              {t('learn')}
+            <ButtonLink href="/jobs" variant="secondary">
+              {t('jobs')}
             </ButtonLink>
           </div>
         </div>

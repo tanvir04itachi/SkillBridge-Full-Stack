@@ -20,11 +20,16 @@ const QUEUE = { key: 'queue', href: '/admin/verification' } as const;
 const SKILL_REVIEWS = { key: 'skillReviews', href: '/admin/skill-reviews' } as const;
 const PAGES = {
   STUDENT: [
+    { key: 'findJobs', href: '/jobs' },
     { key: 'profile', href: '/student/profile' },
     { key: 'skills', href: '/student/skills' },
     { key: 'verification', href: '/student/verification' },
   ],
-  CLIENT: [{ key: 'clientProfile', href: '/client/profile' }],
+  CLIENT: [
+    { key: 'postJob', href: '/client/jobs/new' },
+    { key: 'ownJobs', href: '/client/jobs' },
+    { key: 'clientProfile', href: '/client/profile' },
+  ],
   MODERATOR: [QUEUE, SKILL_REVIEWS],
   ADMIN: [
     QUEUE,

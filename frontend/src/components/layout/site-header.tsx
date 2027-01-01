@@ -22,6 +22,9 @@ export function SiteHeader() {
       </Link>
       <LanguageSwitch />
       <nav aria-label={t('nav.label')} className="flex w-full flex-wrap gap-x-6 sm:w-auto">
+        <Link href="/jobs" className={LINK}>
+          {t('nav.jobs')}
+        </Link>
         <Link href="/how-it-works" className={LINK}>
           {t('nav.howItWorks')}
         </Link>

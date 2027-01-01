@@ -18,7 +18,8 @@
     "logIn": "Log in",
     "register": "Create account",
     "dashboard": "My account",
-    "language": "Language"
+    "language": "Language",
+    "jobs": "Find jobs"
   },
   "footer": {
     "demo": "SkillBridge is a university demo project. All money is virtual and all accounts are fake.",
@@ -31,7 +32,6 @@
     "title": "Earn from small jobs while you study",
     "intro": "Local clients post short digital jobs. Verified university students send bids. The payment is held safely until the work is approved.",
     "start": "Create an account",
-    "learn": "See how it works",
     "flyer": {
       "label": "Example job",
       "example": "Example: tear off a bid to choose it",
@@ -62,7 +62,8 @@
       "dispute": "If you cannot agree, an administrator looks at the evidence and decides."
     },
     "integrityTitle": "Tutoring is welcome. Doing someone’s exam is not.",
-    "integrity": "Jobs that ask for graded assignments, theses or exam help are removed."
+    "integrity": "Jobs that ask for graded assignments, theses or exam help are removed.",
+    "jobs": "See open jobs"
   },
   "how": {
     "title": "How it works",
@@ -197,7 +198,13 @@
     "documentType": "Choose a JPEG, PNG or PDF file.",
     "documentSize": "Choose a file of at most 10 MB.",
     "reasonShort": "Use at least 10 characters, so the student knows what to correct.",
-    "url": "Enter a full address that starts with https://."
+    "url": "Enter a full address that starts with https://.",
+    "titleShort": "Use at least 10 characters.",
+    "descriptionShort": "Use at least 50 characters, so students understand the job.",
+    "money": "Enter an amount in taka, such as 1500. The highest is 1,000,000.",
+    "budgetOrder": "This must not be lower than the other amount.",
+    "integrity": "Confirm this rule to publish the job.",
+    "searchShort": "Use at least 2 characters."
   },
   "errors": {
     "offline": "The server did not answer. Check that the backend is running, then try again.",
@@ -236,7 +243,7 @@
     "emailConfirmed": "Email confirmed",
     "organization": "Organisation",
     "comingTitle": "The next pages are being built",
-    "coming": "Jobs, contracts and payments already work in the backend. Until their pages are ready, you can use them at {docs}.",
+    "coming": "Bids, contracts and payments already work in the backend. Until their pages are ready, you can use them at {docs}.",
     "sessions": {
       "title": "Where you are logged in",
       "intro": "End a session that you do not recognise, then change your password.",
@@ -264,7 +271,10 @@
       "skills": "My skills",
       "clientProfile": "Organisation profile",
       "skillReviews": "Certificates and new skills",
-      "skillAdmin": "Skill list"
+      "skillAdmin": "Skill list",
+      "findJobs": "Find jobs",
+      "ownJobs": "My jobs",
+      "postJob": "Post a job"
     },
     "linksLabel": "Your pages",
     "verifyTitle": "You are not verified yet",
@@ -602,5 +612,187 @@
       "confirmTitle": "Add this skill to the list?",
       "confirm": "{name}, proposed by {student}, can then be chosen by everyone."
     }
+  },
+  "jobs": {
+    "listTitle": "Open jobs",
+    "detailTitle": "Job",
+    "ownTitle": "My jobs",
+    "searchLabel": "Search jobs",
+    "words": "What are you looking for?",
+    "sort": "Sort by",
+    "sorts": {
+      "newest": "Newest first",
+      "budget_desc": "Highest budget first",
+      "deadline": "Earliest deadline first",
+      "match_score": "Best fit for me"
+    },
+    "moreFilters": "More filters",
+    "category": "Category",
+    "anyCategory": "Any category",
+    "skill": "Skill",
+    "anySkill": "Any skill",
+    "minBudget": "Pays at least (taka)",
+    "maxBudget": "Budget starts at or below (taka)",
+    "deadlineBefore": "Deadline on or before",
+    "clientRating": "Client rating",
+    "anyRating": "Any rating",
+    "ratingFrom": "{rating} or higher",
+    "search": "Search",
+    "clear": "Clear filters",
+    "emptyTitle": "No open job matches",
+    "emptyHint": "Use fewer filters or other words, or come back tomorrow.",
+    "notSet": "Not filled in yet",
+    "budgetRange": "{min} to {max}",
+    "match": "Fits you {score}.",
+    "matchReasons": "Mostly because of {reasons}.",
+    "factors": {
+      "skills": "your skills",
+      "rating": "your rating",
+      "budget": "your usual price",
+      "availability": "your availability",
+      "recency": "your recent activity"
+    },
+    "cardClient": "{name}. {rating}.",
+    "cardDeadline": "Deadline {date}. {count, plural, =0 {No bids yet} one {# bid} other {# bids}}.",
+    "budget": "Budget",
+    "deadline": "Deadline",
+    "bids": "Bids",
+    "bidCount": "{count, plural, =0 {None yet} other {#}}",
+    "posted": "Posted",
+    "description": "What needs to be done",
+    "skills": "Skills for this job",
+    "weights": {
+      "1": "Nice to have",
+      "2": "Useful",
+      "3": "Important",
+      "4": "Very important",
+      "5": "Essential"
+    },
+    "files": "Files",
+    "filesLogIn": "Log in to download the files.",
+    "fileName": "{name} ({size} KB)",
+    "download": "Download",
+    "downloadFile": "Download {name}",
+    "client": "The client",
+    "emailConfirmed": "Email confirmed",
+    "clientProfile": "Client profile and reviews",
+    "visitor": {
+      "guest": "Log in as a verified student to work on this job",
+      "logIn": "Log in",
+      "student": "The page for sending bids is being built",
+      "DRAFT": "This job is not published",
+      "BIDDING_CLOSED": "This job takes no more bids",
+      "AWARDED": "A student was chosen for this job",
+      "CLOSED": "This job is finished",
+      "EXPIRED": "The deadline has passed",
+      "CANCELLED": "The client cancelled this job"
+    },
+    "owner": {
+      "states": {
+        "DRAFT": "This is a draft. Only you can see it.",
+        "CHECKING": "A moderator is checking the text. The job opens after approval.",
+        "REFUSED": "A moderator did not accept the text. Change it, then publish again.",
+        "HIDDEN": "A moderator has hidden this job. Students cannot see it.",
+        "OPEN": "Your job is open for bids. You can edit it until the first bid arrives.",
+        "BIDDING_CLOSED": "Your job takes no more bids.",
+        "AWARDED": "You chose a student for this job.",
+        "CLOSED": "This job is finished.",
+        "EXPIRED": "The deadline passed without a chosen student.",
+        "CANCELLED": "You cancelled this job.",
+        "HAS_BIDS": "Your job is open for bids. It cannot be edited any more, because it already has bids."
+      },
+      "finish": "Finish and publish",
+      "edit": "Edit job",
+      "close": "Stop taking bids",
+      "cancel": "Cancel job",
+      "confirm": {
+        "closeTitle": "Stop taking bids?",
+        "close": "“{title}” stays visible, but students can send no more bids. This cannot be undone.",
+        "cancelTitle": "Cancel this job?",
+        "cancel": "“{title}” ends, and all of its bids are rejected. This cannot be undone."
+      }
+    },
+    "statuses": {
+      "DRAFT": "Draft",
+      "OPEN": "Open for bids",
+      "BIDDING_CLOSED": "Bidding closed",
+      "AWARDED": "Student chosen",
+      "CLOSED": "Finished",
+      "EXPIRED": "Expired",
+      "CANCELLED": "Cancelled"
+    },
+    "checking": "Waiting for a moderator",
+    "status": "Show",
+    "anyStatus": "All jobs",
+    "post": "Post a job",
+    "ownEmptyTitle": "No jobs here",
+    "ownEmptyHint": "Post a job, and students can send you bids.",
+    "failures": {
+      "minBudget": "The lowest budget must be at least ৳ {value}. Change it in step 3.",
+      "openLimit": "You already have {value} open jobs. Close or cancel one first.",
+      "words": "These words are not allowed in an open job: {value}. Change the text.",
+      "checking": "A moderator is checking this job. You can change it after the decision.",
+      "hasBids": "This job already had a bid, so it cannot be changed any more.",
+      "deadline": "The deadline has passed. Choose a later date in step 3.",
+      "incomplete": "Something is still missing. Go through steps 1 to 3 again.",
+      "fileLimit": "A job can have {value} files. Remove one first.",
+      "fileSize": "Choose a file of at most 20 MB.",
+      "fileType": "This file type is not accepted. Use a picture, PDF, Office document, MP3, MP4 or text file.",
+      "changed": "The job has changed in the meantime. Reload this page to see its state."
+    }
+  },
+  "jobForm": {
+    "newTitle": "Post a job",
+    "editTitle": "Edit your job",
+    "newIntro": "Four short steps. Your draft is saved after each one, and nobody sees it before you publish.",
+    "stepsLabel": "Steps",
+    "stepName": "{number}. {name}",
+    "steps": {
+      "describe": "Describe",
+      "skills": "Skills",
+      "budget": "Budget",
+      "publish": "Publish"
+    },
+    "headings": {
+      "describe": "What do you need?",
+      "skills": "Which skills does it take?",
+      "budget": "What does it pay, and by when?",
+      "publish": "Check your job"
+    },
+    "next": "Save and continue",
+    "title": "Job title",
+    "titleHint": "10 to 120 characters. Example: Design a poster for a book fair.",
+    "description": "Description",
+    "descriptionHint": "50 to 5000 characters. Say what you want to receive, in which format, and what you will provide.",
+    "category": "Category",
+    "chooseCategory": "Choose a category",
+    "addSkill": "Add a skill",
+    "addSkillHint": "Up to {max}. Students with these skills are ranked higher.",
+    "chooseSkill": "Choose a skill",
+    "skillMissing": "Add at least one skill.",
+    "chosenSkills": "Chosen skills",
+    "importance": "{skill}: how important?",
+    "removeSkill": "Remove {skill}",
+    "remove": "Remove",
+    "budgetIntro": "Students offer a price inside this range. All money in this demo is virtual.",
+    "budgetMin": "Lowest price (taka)",
+    "budgetMax": "Highest price (taka)",
+    "deadline": "Deadline",
+    "deadlineHint": "Choose a student before the end of this day, or the job expires.",
+    "summary": "{budget}. Deadline {deadline}. {skills}.",
+    "filesTitle": "Files for the student",
+    "addFile": "Add a file (optional)",
+    "addFileHint": "Up to {max} files of 20 MB each: pictures, PDF, Office, MP3, MP4 or text.",
+    "sending": "The file is being sent…",
+    "removeFile": "Remove {name}",
+    "integrityTitle": "Academic integrity",
+    "integrity": "A job may not ask for graded assignments, coursework, theses or dissertations, or help during a quiz or exam. Tutoring, explaining a topic and help with study skills are allowed.",
+    "confirm": "I confirm that my job follows this rule.",
+    "publish": "Publish job",
+    "later": "Publish later",
+    "openHint": "This job is open. Students see every change as soon as you save it.",
+    "openSaved": "Your changes are saved",
+    "seeJob": "See the job",
+    "notEditable": "This job cannot be changed. Only its owner can edit it, as a draft or before the first bid."
   }
 }
