@@ -19,7 +19,10 @@ async function requestNewToken(): Promise<boolean> {
     });
     startSession(data.data);
     return true;
-  } catch {
+  } catch (error) {
+    // Only these answers mean that the session is over. A busy or unreachable backend does not.
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    if (status !== 401 && status !== 403) throw error;
     endSession();
     return false;
   }
@@ -28,6 +31,7 @@ async function requestNewToken(): Promise<boolean> {
 /**
  * Gets a new access token. A refresh token works once, and using it twice closes the session, so
  * only one request may run at a time: in this tab, and through the lock in every other tab.
+ * Gives false when the session is over, and fails when the backend could not answer.
  */
 export function refreshSession(): Promise<boolean> {
   refreshing ??= Promise.resolve(

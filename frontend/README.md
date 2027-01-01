@@ -4,16 +4,21 @@ The website of SkillBridge, in English and Bangla. Built with Next.js 16, React 
 
 ## What is ready
 
-| Page                                                 | Address                                         |
-| ---------------------------------------------------- | ----------------------------------------------- |
-| Landing page, how it works, terms, privacy           | `/`, `/how-it-works`, `/terms`, `/privacy`      |
-| Registration and email confirmation                  | `/register`, `/confirm-email`                   |
-| Login and password reset                             | `/login`, `/forgot-password`, `/reset-password` |
-| Account overview and signed-in devices               | `/dashboard`                                    |
-| Student verification                                 | `/student/verification`                         |
-| Verification queue for moderators and administrators | `/admin/verification`                           |
-| Simulated inbox for administrators                   | `/dev/mail-inbox`                               |
-| Demo accounts                                        | `/dev/demo-accounts`                            |
+| Page                                                   | Address                                         |
+| ------------------------------------------------------ | ----------------------------------------------- |
+| Landing page, how it works, terms, privacy             | `/`, `/how-it-works`, `/terms`, `/privacy`      |
+| Registration and email confirmation                    | `/register`, `/confirm-email`                   |
+| Login and password reset                               | `/login`, `/forgot-password`, `/reset-password` |
+| Account overview and signed-in devices                 | `/dashboard`                                    |
+| Student verification                                   | `/student/verification`                         |
+| Verification queue for moderators and administrators   | `/admin/verification`                           |
+| Student profile and skills                             | `/student/profile`, `/student/skills`           |
+| Organisation profile of a client                       | `/client/profile`                               |
+| Public student profile, and client profile for members | `/students/STU-01`, `/clients/CLI-01`           |
+| Certificates and proposed skills, for staff            | `/admin/skill-reviews`                          |
+| Skill list for administrators                          | `/admin/skills`                                 |
+| Simulated inbox for administrators                     | `/dev/mail-inbox`                               |
+| Demo accounts                                          | `/dev/demo-accounts`                            |
 
 Jobs, bids, contracts, wallet and the other staff pages are not built yet. Their API can be tried at `http://localhost:4000/docs`.
 
@@ -57,4 +62,5 @@ The browser tests need the backend's packages and `.env`. They start their own b
 
 - Every page works on small and large screens, and passes automatic accessibility checks in both languages.
 - A page loads at most 200 KB of scripts. The API client and the form rules are therefore loaded only when they are needed.
+- A busy or unreachable backend never logs anyone out. The page offers to try again.
 - The access token stays in memory. The refresh token is in a cookie that scripts cannot read.

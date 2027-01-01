@@ -7,63 +7,67 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { TextArea } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
-import { toFailure, useFailureText } from '@/lib/api/errors';
-import { approveRequest, rejectRequest } from '@/lib/api/verification.api';
+import { toFailure } from '@/lib/api/errors';
 import { useCheckedForm } from '@/lib/forms/use-checked-form';
+import { useAction } from '@/lib/use-action';
 
 const loadRules = async () => (await import('./schemas')).rejectionSchema;
 
+export interface DecisionTexts {
+  /** What approving does. */
+  hint: string;
+  confirmTitle: string;
+  confirm: string;
+  /** Somebody else decided first, or the data no longer allows it. */
+  conflict: string;
+}
+
+/** Approve, or reject with a reason. Used for students, skills and certificates. */
 export function DecisionForm({
-  requestId,
-  name,
+  texts,
+  approve,
+  reject,
   onDecided,
 }: {
-  requestId: string;
-  name: string;
+  texts: DecisionTexts;
+  approve: () => Promise<unknown>;
+  reject: (reason: string) => Promise<unknown>;
   onDecided: () => Promise<void>;
 }) {
   const t = useTranslations('review');
-  const toText = useFailureText();
   const [isAsking, setIsAsking] = useState(false);
-  const [isApproving, setIsApproving] = useState(false);
-  const [approveFailure, setApproveFailure] = useState<string | null>(null);
+  const approval = useAction();
   const { form, failure, isSubmitting, errorOf, onSubmit } = useCheckedForm(loadRules, {
     reason: '',
   });
-  /** Somebody else may have decided, or the graduation date has passed. */
-  const explain = (error: unknown) => (toFailure(error).status === 409 ? t('conflict') : null);
+  const explain = (error: unknown) => (toFailure(error).status === 409 ? texts.conflict : null);
 
-  const approve = async () => {
-    setIsApproving(true);
-    setApproveFailure(null);
-    try {
-      await approveRequest(requestId);
+  const confirm = async () => {
+    await approval.run(async () => {
+      await approve();
       await onDecided();
-    } catch (error) {
-      setApproveFailure(explain(error) ?? toText(error));
-    } finally {
-      setIsApproving(false);
-      setIsAsking(false);
-    }
+    }, explain);
+    setIsAsking(false);
   };
-  const reject = onSubmit(async ({ reason }) => {
-    await rejectRequest(requestId, reason);
+  const submit = onSubmit(async ({ reason }) => {
+    await reject(reason);
     await onDecided();
   }, explain);
 
+  const shownFailure = approval.failure ?? failure;
   return (
     <div className="grid gap-8 sm:grid-cols-2">
-      {(approveFailure ?? failure) && (
+      {shownFailure && (
         <div className="sm:col-span-2">
-          <Notice tone="error" title={(approveFailure ?? failure)!} />
+          <Notice tone="error" title={shownFailure} />
         </div>
       )}
       <section className="grid content-start justify-items-start gap-3">
         <h3>{t('approveTitle')}</h3>
-        <p>{t('approveHint')}</p>
+        <p>{texts.hint}</p>
         <Button onClick={() => setIsAsking(true)}>{t('approve')}</Button>
       </section>
-      <form noValidate onSubmit={reject} className="grid gap-3">
+      <form noValidate onSubmit={submit} className="grid gap-3">
         <h3>{t('rejectTitle')}</h3>
         <TextArea
           label={t('reason')}
@@ -77,12 +81,12 @@ export function DecisionForm({
       </form>
       {isAsking && (
         <ConfirmDialog
-          title={t('confirmTitle')}
-          message={t('confirm', { name })}
+          title={texts.confirmTitle}
+          message={texts.confirm}
           confirmLabel={t('approve')}
           variant="primary"
-          isBusy={isApproving}
-          onConfirm={approve}
+          isBusy={approval.isBusy}
+          onConfirm={confirm}
           onClose={() => setIsAsking(false)}
         />
       )}

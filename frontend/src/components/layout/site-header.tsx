@@ -25,7 +25,7 @@ export function SiteHeader() {
         <Link href="/how-it-works" className={LINK}>
           {t('nav.howItWorks')}
         </Link>
-        {status === 'guest' && (
+        {(status === 'guest' || status === 'failed') && (
           <>
             <Link href="/login" className={LINK}>
               {t('nav.logIn')}

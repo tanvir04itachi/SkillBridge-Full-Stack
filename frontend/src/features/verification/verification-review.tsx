@@ -8,12 +8,16 @@ import { Facts } from '@/components/ui/facts';
 import { Notice } from '@/components/ui/notice';
 import { Resource } from '@/components/ui/resource';
 import { RequireSession } from '@/features/auth/require-session';
+import { DecisionForm } from '@/features/review/decision-form';
+import { DocumentViewer } from '@/features/review/document-viewer';
 import type { StaffVerificationRequest } from '@/lib/api/types';
-import { loadRequest } from '@/lib/api/verification.api';
+import {
+  approveRequest,
+  loadDocument,
+  loadRequest,
+  rejectRequest,
+} from '@/lib/api/verification.api';
 import { useResource } from '@/lib/use-resource';
-
-import { DecisionForm } from './decision-form';
-import { DocumentViewer } from './document-viewer';
 
 function Outcome({ request }: { request: StaffVerificationRequest }) {
   const t = useTranslations('review');
@@ -64,7 +68,12 @@ function Details({
       <section className="grid gap-3 bg-white p-6">
         <h2>{t('documentTitle')}</h2>
         {request.hasDocument ? (
-          <DocumentViewer requestId={request.id} name={name} />
+          <DocumentViewer
+            load={() => loadDocument(request.id)}
+            label={t('documentOf', { name })}
+            showLabel={t('showDocument')}
+            note={t('recorded')}
+          />
         ) : (
           <p>{t('noDocument')}</p>
         )}
@@ -72,7 +81,17 @@ function Details({
       <section className="grid gap-4 bg-white p-6">
         <h2>{t('decisionTitle')}</h2>
         {request.status === 'PENDING' ? (
-          <DecisionForm requestId={request.id} name={name} onDecided={onDecided} />
+          <DecisionForm
+            texts={{
+              hint: t('approveHint'),
+              confirmTitle: t('confirmTitle'),
+              confirm: t('confirm', { name }),
+              conflict: t('conflict'),
+            }}
+            approve={() => approveRequest(request.id)}
+            reject={(reason) => rejectRequest(request.id, reason)}
+            onDecided={onDecided}
+          />
         ) : (
           <Outcome request={request} />
         )}

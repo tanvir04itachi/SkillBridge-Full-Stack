@@ -131,6 +131,10 @@ test('staff pages are closed to other accounts', async ({ page }) => {
     '/admin/verification/VER-01',
     '/dev/mail-inbox',
     '/student/verification',
+    '/student/profile',
+    '/student/skills',
+    '/admin/skills',
+    '/admin/skill-reviews',
   ]) {
     await page.goto(path);
     await expect(page.getByText('Your account is not allowed to do this')).toBeVisible();

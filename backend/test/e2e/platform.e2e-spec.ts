@@ -90,6 +90,11 @@ describe('Two-factor login, skills, settings and administration', () => {
       .set('Authorization', `Bearer ${student.token}`)
       .attach('document', PNG, 'certificate.png');
     expect(uploaded.status).toBeLessThan(300);
+    const reviewsOf = async () =>
+      (await m.call(student, 'get', 'me/student-profile').expect(200)).body.data;
+    expect((await reviewsOf()).certificates).toEqual([
+      { skillId: certificateSkill, status: 'PENDING', rejectionReason: null },
+    ]);
     const queue = await m.call(m.admin, 'get', 'admin/skill-certificates').expect(200);
     expect(
       (await m.call(m.admin, 'post', `admin/skill-certificates/${queue.body.data[0].id}/approve`))
@@ -101,6 +106,36 @@ describe('Two-factor login, skills, settings and administration', () => {
       .sort();
     expect(evidence).toEqual(['CERTIFICATE_BACKED', 'QUIZ_ASSESSED']);
     expect(JSON.stringify(profile.body)).not.toContain(student.email);
+    expect((await reviewsOf()).certificates[0].status).toBe('APPROVED');
+    expect(profile.body.data).not.toHaveProperty('certificates');
+  });
+
+  it('tells a student about a rejected skill proposal', async () => {
+    const author = await m.person(Role.STUDENT);
+    const categoryId = (await m.call(null, 'get', 'skills')).body.data[0].id;
+    await m.call(author, 'post', 'me/skill-proposals', { name: 'Juggling', categoryId });
+    const queue = await m.call(m.admin, 'get', 'admin/skill-proposals').expect(200);
+    const { id } = queue.body.data.find((item: { name: string }) => item.name === 'Juggling');
+    const reason = 'This is not a digital skill.';
+    await m.call(m.admin, 'post', `admin/skill-proposals/${id}/reject`, { reason }).expect(204);
+    const own = await m.call(author, 'get', 'me/student-profile').expect(200);
+    expect(own.body.data.proposals).toEqual([
+      { id, name: 'Juggling', status: 'REJECTED', rejectionReason: reason },
+    ]);
+  });
+
+  it('lets an administrator hide a skill and show it again', async () => {
+    const all = async () =>
+      (await m.call(m.admin, 'get', 'admin/skill-categories').expect(200)).body.data.flatMap(
+        (category: { skills: { id: string; isActive: boolean }[] }) => category.skills,
+      );
+    const [skill] = await all();
+    await m.call(m.admin, 'patch', `admin/skills/${skill.id}`, { isActive: false }).expect(200);
+    const visible = await m.call(null, 'get', 'skills').expect(200);
+    expect(JSON.stringify(visible.body)).not.toContain(`"${skill.id}"`);
+    expect(await all()).toContainEqual({ ...skill, isActive: false });
+    await m.call(m.admin, 'patch', `admin/skills/${skill.id}`, { isActive: true }).expect(200);
+    await m.call(student, 'get', 'admin/skill-categories').expect(403);
   });
 
   it('asks a student to verify again after a graduation change', async () => {

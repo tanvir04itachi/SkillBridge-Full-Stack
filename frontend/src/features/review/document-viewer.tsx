@@ -5,53 +5,53 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
-import { useFailureText } from '@/lib/api/errors';
-import { loadDocument } from '@/lib/api/verification.api';
+import { useAction } from '@/lib/use-action';
 
 interface Shown {
   url: string;
   isPdf: boolean;
 }
 
-/** Loads the document only after a click, because every view is recorded (LEG-07). */
-export function DocumentViewer({ requestId, name }: { requestId: string; name: string }) {
+/** Shows a private picture or PDF. It is loaded only after a click. */
+export function DocumentViewer({
+  load,
+  label,
+  showLabel,
+  note,
+}: {
+  load: () => Promise<Blob>;
+  /** Describes the document for screen readers. */
+  label: string;
+  showLabel: string;
+  note?: string;
+}) {
   const t = useTranslations('review');
-  const toText = useFailureText();
   const [shown, setShown] = useState<Shown | null>(null);
-  const [isBusy, setIsBusy] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
+  const { run, isBusy, failure } = useAction();
 
   // Frees the copy in memory when the page is left.
   useEffect(() => () => void (shown && URL.revokeObjectURL(shown.url)), [shown]);
 
-  const show = async () => {
-    setIsBusy(true);
-    setFailure(null);
-    try {
-      const document = await loadDocument(requestId);
+  const show = () =>
+    run(async () => {
+      const document = await load();
       setShown({
         url: URL.createObjectURL(document),
         isPdf: document.type === 'application/pdf',
       });
-    } catch (error) {
-      setFailure(toText(error));
-    } finally {
-      setIsBusy(false);
-    }
-  };
+    });
 
   if (!shown) {
     return (
       <div className="grid justify-items-start gap-3">
-        <p>{t('recorded')}</p>
+        {note && <p>{note}</p>}
         {failure && <Notice tone="error" title={failure} />}
         <Button variant="secondary" isBusy={isBusy} onClick={show}>
-          {t('showDocument')}
+          {showLabel}
         </Button>
       </div>
     );
   }
-  const label = t('documentOf', { name });
   return (
     <div className="grid justify-items-start gap-2">
       {shown.isPdf ? (
