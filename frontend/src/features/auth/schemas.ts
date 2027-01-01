@@ -1,33 +1,7 @@
-// Loaded by use-auth-form.ts when a form is sent, so that the pages open faster (NFR-09).
-import {
-  boolean,
-  enum as oneOf,
-  maxLength,
-  minLength,
-  object,
-  type output,
-  refine,
-  regex,
-  string,
-  trim,
-} from 'zod/mini';
+// Loaded when a form is sent, see use-checked-form.ts.
+import { boolean, enum as oneOf, minLength, object, refine, regex, string } from 'zod/mini';
 
-/** Messages are keys of "validation" in the locale files. */
-export type ValidationKey =
-  | 'required'
-  | 'email'
-  | 'passwordLength'
-  | 'passwordLong'
-  | 'passwordClasses'
-  | 'tooShort'
-  | 'tooLong'
-  | 'accept';
-
-const key = (name: ValidationKey): ValidationKey => name;
-const required = minLength(1, key('required'));
-const upTo = (length: number) => maxLength(length, key('tooLong'));
-const text = (...checks: Parameters<ReturnType<typeof string>['check']>) =>
-  string().check(trim(), ...checks);
+import { key, required, text, upTo } from '@/lib/forms/rules';
 
 /** Only catches typing mistakes. The confirmation message proves that the address works. */
 const EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
@@ -41,13 +15,13 @@ const newPassword = string().check(
   refine((value) => KINDS.filter((kind) => kind.test(value)).length >= 3, key('passwordClasses')),
 );
 
-const loginSchema = object({
+export const loginSchema = object({
   email,
   password: string().check(required, upTo(128)),
   twoFactorCode: text(upTo(20)),
 });
 
-const registerSchema = object({
+export const registerSchema = object({
   role: oneOf(['STUDENT', 'CLIENT']),
   fullName: text(required, minLength(2, key('tooShort')), upTo(160)),
   organizationName: text(upTo(200)),
@@ -62,13 +36,5 @@ const registerSchema = object({
     when: () => true,
   }),
 );
-
-/** One entry for each form. */
-export const schemas = {
-  login: loginSchema,
-  register: registerSchema,
-  email: object({ email }),
-  reset: object({ password: newPassword }),
-};
-
-export type FormValues = { [Name in keyof typeof schemas]: output<(typeof schemas)[Name]> };
+export const emailSchema = object({ email });
+export const resetSchema = object({ password: newPassword });

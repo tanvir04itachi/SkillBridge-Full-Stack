@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { type Messages, useTranslations } from 'next-intl';
 import { type SyntheticEvent, useState } from 'react';
 import {
   type DefaultValues,
@@ -14,16 +14,25 @@ import {
 
 import { useFailureText } from '@/lib/api/errors';
 
-import type { FormValues, ValidationKey } from './schemas';
+/** Messages of the rules are keys of "validation" in the locale files. */
+export type ValidationKey = keyof Messages['validation'];
 
-/** Applies the rules of one form, and keeps the first mistake of each field. */
-async function check<Values extends FieldValues>(
-  name: keyof FormValues,
-  values: Values,
-): Promise<ResolverResult<Values>> {
-  const { schemas } = await import('./schemas');
-  const result = schemas[name].safeParse(values);
-  if (result.success) return { values: result.data as unknown as Values, errors: {} };
+/** The part of a Zod schema that a form needs. */
+interface Rules<Values> {
+  safeParse(
+    values: unknown,
+  ):
+    | { success: true; data: Values }
+    | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } };
+}
+
+/** Keeps the first mistake of each field. */
+function toResult<Values extends FieldValues>(
+  rules: Rules<Values>,
+  values: unknown,
+): ResolverResult<Values> {
+  const result = rules.safeParse(values);
+  if (result.success) return { values: result.data, errors: {} };
   const errors: Record<string, FieldError> = {};
   for (const { path, message } of result.error.issues) {
     errors[path.join('.')] ??= { type: 'invalid', message };
@@ -31,16 +40,21 @@ async function check<Values extends FieldValues>(
   return { values: {}, errors: errors as FieldErrors<Values> };
 }
 
-/** Form state with translated messages, shared by the sign-in and registration forms. */
-export function useAuthForm<Name extends keyof FormValues>(
-  name: Name,
-  defaultValues: DefaultValues<FormValues[Name]>,
+/**
+ * Form state with translated messages. The rules are loaded when the form is sent, so that the
+ * pages open faster (NFR-09).
+ */
+export function useCheckedForm<Values extends FieldValues>(
+  loadRules: () => Promise<Rules<Values>>,
+  defaultValues: NoInfer<DefaultValues<Values>>,
 ) {
-  type Values = FormValues[Name];
   const t = useTranslations('validation');
   const toText = useFailureText();
   const [failure, setFailure] = useState<string | null>(null);
-  const form = useForm<Values>({ defaultValues, resolver: (values) => check(name, values) });
+  const form = useForm<Values>({
+    defaultValues,
+    resolver: async (values) => toResult(await loadRules(), values),
+  });
   const { errors, isSubmitting } = form.formState;
 
   return {

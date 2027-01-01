@@ -1,41 +1,29 @@
 'use client';
 
 import { useFormatter, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Notice } from '@/components/ui/notice';
-import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
+import { Resource } from '@/components/ui/resource';
+import { EmptyState } from '@/components/ui/states';
 import { Table } from '@/components/ui/table';
 import { endAllSessions, endDeviceSession, listSessions } from '@/lib/api/auth.api';
 import { useFailureText } from '@/lib/api/errors';
 import type { DeviceSession } from '@/lib/api/types';
+import { useResource } from '@/lib/use-resource';
 
 import { readDevice } from './device-name';
-
-type Loaded = { sessions: DeviceSession[] } | { error: unknown };
 
 export function DeviceSessions() {
   const t = useTranslations('account.sessions');
   const format = useFormatter();
   const toText = useFailureText();
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const { state, reload, retry } = useResource(listSessions);
   const [asked, setAsked] = useState<DeviceSession | 'all' | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-
-  const load = useCallback(
-    () =>
-      listSessions().then(
-        (sessions) => setLoaded({ sessions }),
-        (error: unknown) => setLoaded({ error }),
-      ),
-    [],
-  );
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const nameOf = ({ userAgent }: DeviceSession): string => {
     const device = readDevice(userAgent);
@@ -49,7 +37,7 @@ export function DeviceSessions() {
       if (asked === 'all') await endAllSessions();
       else if (asked) {
         await endDeviceSession(asked.id);
-        await load();
+        await reload();
       }
     } catch (error) {
       setFailure(toText(error));
@@ -59,27 +47,15 @@ export function DeviceSessions() {
     }
   };
 
-  const renderList = () => {
-    if (!loaded) return <LoadingState />;
-    if ('error' in loaded) {
-      return (
-        <ErrorState
-          message={toText(loaded.error)}
-          onRetry={() => {
-            setLoaded(null);
-            void load();
-          }}
-        />
-      );
-    }
-    if (loaded.sessions.length === 0) {
+  const renderList = (sessions: DeviceSession[]) => {
+    if (sessions.length === 0) {
       return <EmptyState title={t('emptyTitle')} hint={t('emptyHint')} />;
     }
     return (
       <>
         <Table
           caption={t('title')}
-          rows={loaded.sessions}
+          rows={sessions}
           columns={[
             { header: t('device'), cell: nameOf },
             {
@@ -120,7 +96,9 @@ export function DeviceSessions() {
       <h2>{t('title')}</h2>
       <p className="mt-1 mb-4">{t('intro')}</p>
       {failure && <Notice tone="error" title={failure} />}
-      {renderList()}
+      <Resource state={state} onRetry={retry}>
+        {renderList}
+      </Resource>
       {asked && (
         <ConfirmDialog
           title={t(asked === 'all' ? 'confirmAllTitle' : 'confirmTitle')}

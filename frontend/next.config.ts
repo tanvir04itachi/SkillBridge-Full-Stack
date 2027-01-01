@@ -12,6 +12,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob:",
   "font-src 'self'",
   `connect-src 'self' ${api} ${api.replace(/^http/, 'ws')}`,
+  // Moderators view uploaded PDF files from memory.
+  'frame-src blob:',
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -22,6 +24,9 @@ const config: NextConfig = {
   // The browser tests build into their own folder, so they never touch a running development server.
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
   poweredByHeader: false,
+  // Keeps "next dev" from writing extra files into the project.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   headers: async () => [
     {
       source: '/:path*',
@@ -35,4 +40,17 @@ const config: NextConfig = {
   ],
 };
 
-export default createNextIntlPlugin('./src/i18n/request.ts')(config);
+/** Texts are prepared during the build, so the browser does not load a parser for them (NFR-09). */
+const withTexts = createNextIntlPlugin({
+  requestConfig: './src/i18n/request.ts',
+  experimental: {
+    messages: {
+      path: './src/i18n/messages',
+      locales: ['en', 'bn'],
+      format: 'json',
+      precompile: true,
+    },
+  },
+});
+
+export default withTexts(config);

@@ -35,6 +35,11 @@ export function endSession(): void {
   change(GUEST, null);
 }
 
+/** Shows a newer state of the account, for example after a moderator's decision. */
+export function updateUser(user: User): void {
+  if (session.status === 'signed-in') change({ status: 'signed-in', user }, accessToken);
+}
+
 export const mayHaveSession = (): boolean => localStorage.getItem(HINT_KEY) !== null;
 
 /** Signing out in one tab also signs out the others. Returns a function that stops listening. */

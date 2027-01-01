@@ -1,7 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { logIn } from './helpers';
+import { expectAccessible, expectNoSideways, logIn } from './helpers';
 
 const PAGES = [
   '/',
@@ -13,26 +12,9 @@ const PAGES = [
   '/confirm-email',
   '/forgot-password',
   '/reset-password',
+  '/dev/demo-accounts',
   '/missing-page',
 ];
-
-async function expectAccessible(page: Page): Promise<void> {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze();
-  expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);
-}
-
-async function expectNoSideways(page: Page): Promise<void> {
-  const extra = () =>
-    page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-  for (const width of [360, 768, 1920]) {
-    await page.setViewportSize({ width, height: 800 });
-    expect(await extra(), `${page.url()} at ${width} px`).toBe(0);
-  }
-}
 
 for (const language of ['en', 'bn']) {
   test(`every page is accessible and fits all screens (${language})`, async ({ page, context }) => {
@@ -60,6 +42,7 @@ for (const language of ['en', 'bn']) {
 test('the account page is accessible', async ({ page }) => {
   await logIn(page, 'client.two@skillbridge.demo');
   await expect(page.getByRole('table')).toBeVisible();
+  await expect(page.getByText('Email confirmed', { exact: true })).toBeVisible();
   await expectAccessible(page);
   await expectNoSideways(page);
   await page.getByRole('button', { name: 'Log out everywhere' }).click();
@@ -95,7 +78,11 @@ test('keyboard users can skip to the content', async ({ page }) => {
 
 test('loads at most 200 KB of scripts for each page', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'The scripts are the same on a phone.');
-  for (const path of ['/', '/login', '/register']) {
+  for (const path of ['/', '/login', '/register', '/dashboard', '/student/verification']) {
+    if (path === '/dashboard') {
+      await logIn(page, 'student.one@aiub.demo');
+      await expect(page).toHaveURL(path);
+    }
     let bytes = 0;
     const session = await page.context().newCDPSession(page);
     await session.send('Network.enable');

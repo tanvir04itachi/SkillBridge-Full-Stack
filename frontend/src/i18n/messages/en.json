@@ -8,7 +8,9 @@
     "showPassword": "Show",
     "hidePassword": "Hide",
     "skipToContent": "Skip to content",
-    "demoMoney": "Demo transaction — no real money is transferred."
+    "demoMoney": "Demo transaction — no real money is transferred.",
+    "showMore": "Show more",
+    "refresh": "Refresh"
   },
   "nav": {
     "label": "Main",
@@ -22,7 +24,8 @@
     "demo": "SkillBridge is a university demo project. All money is virtual and all accounts are fake.",
     "label": "Legal",
     "terms": "Terms of service",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "demoAccounts": "Demo accounts"
   },
   "home": {
     "title": "Earn from small jobs while you study",
@@ -127,7 +130,8 @@
       "code": "Two-factor code",
       "codeHint": "Enter the 6-digit code from your authenticator app, or a recovery code.",
       "failed": "The email or password is not correct. If you are sure they are, confirm your email first or try again in 15 minutes.",
-      "codeFailed": "This code is not correct or was already used. Wait for the next code and try again."
+      "codeFailed": "This code is not correct or was already used. Wait for the next code and try again.",
+      "demo": "Try a demo account"
     },
     "register": {
       "title": "Create an account",
@@ -147,7 +151,8 @@
       "passwordRefused": "This password is too common. Choose one that is harder to guess.",
       "doneTitle": "Confirm your email",
       "done": "We sent a message to {email}. Open the link in it within 24 hours, then log in.",
-      "demoInbox": "In this demo, no real email is sent. An administrator can open the message in the simulated inbox."
+      "demoInbox": "In this demo, no real email is sent. An administrator can open the message in the simulated inbox.",
+      "openInbox": "Open the simulated inbox"
     },
     "confirm": {
       "title": "Confirm your email",
@@ -185,7 +190,13 @@
     "passwordClasses": "Add one more kind: small letter, capital letter, number or symbol.",
     "tooShort": "Use at least 2 characters.",
     "tooLong": "Use fewer characters.",
-    "accept": "Accept both documents to create an account."
+    "accept": "Accept both documents to create an account.",
+    "studentId": "Start with DEMO-, then use only letters, numbers and hyphens. Example: DEMO-2026-0042.",
+    "futureDate": "Choose a date after today.",
+    "document": "Choose a file.",
+    "documentType": "Choose a JPEG, PNG or PDF file.",
+    "documentSize": "Choose a file of at most 10 MB.",
+    "reasonShort": "Use at least 5 characters, so the student knows what to correct."
   },
   "errors": {
     "offline": "The server did not answer. Check that the backend is running, then try again.",
@@ -223,7 +234,7 @@
     "emailConfirmed": "Email confirmed",
     "organization": "Organisation",
     "comingTitle": "The next pages are being built",
-    "coming": "Verification, jobs and contracts already work in the backend. Until their pages are ready, you can use them at {docs}.",
+    "coming": "Jobs, contracts and payments already work in the backend. Until their pages are ready, you can use them at {docs}.",
     "sessions": {
       "title": "Where you are logged in",
       "intro": "End a session that you do not recognise, then change your password.",
@@ -242,7 +253,16 @@
       "confirmAll": "Every device is logged out, this one too.",
       "emptyTitle": "No active sessions",
       "emptyHint": "Log in again to start one."
-    }
+    },
+    "links": {
+      "verification": "Student verification",
+      "queue": "Students to verify",
+      "inbox": "Simulated inbox"
+    },
+    "linksLabel": "Your pages",
+    "verifyTitle": "You are not verified yet",
+    "verifyHint": "You can send bids after a moderator has approved your student ID.",
+    "verifyAction": "Open verification"
   },
   "terms": {
     "title": "Terms of service",
@@ -297,6 +317,124 @@
       "erase": {
         "title": "How to erase it",
         "text": "You can delete your account when it has no active contract, dispute, balance or withdrawal. Personal data is removed after 90 days. Payment records stay without your name."
+      }
+    }
+  },
+  "verification": {
+    "title": "Student verification",
+    "intro": "A moderator checks your student ID card once. After that you can send bids.",
+    "pendingTitle": "A moderator is checking your details",
+    "pending": "You sent student ID {id} on {date}. You will get an email with the decision.",
+    "rejectedTitle": "Your last request was not accepted",
+    "reason": "Reason: {reason}",
+    "rejected": "Correct the details below and send them again.",
+    "againTitle": "Verify your details again",
+    "again": "Your account needs a new check. You can continue your contracts, but you cannot send new bids until a moderator approves it.",
+    "approvedTitle": "You are verified",
+    "approved": "This is valid until your graduation on {date}.",
+    "closedTitle": "This account does not need verification",
+    "closed": "Verification is only for current students.",
+    "form": {
+      "fakeTitle": "Use only a fake ID card",
+      "fake": "This is a demo. Never upload a real identity document or enter your real student number.",
+      "sample": "Download a sample card",
+      "university": "University",
+      "choose": "Choose a university",
+      "studentId": "Student ID number",
+      "studentIdHint": "A made-up number that starts with DEMO-, such as DEMO-2026-0042.",
+      "graduation": "Expected graduation date",
+      "graduationHint": "You stay verified until this date.",
+      "document": "Picture of the ID card",
+      "documentHint": "JPEG, PNG or PDF, at most 10 MB.",
+      "privacy": "Only moderators and administrators can see the picture. It is deleted within 30 days after the decision.",
+      "submit": "Send for checking",
+      "sending": "Sending…",
+      "conflict": "This student ID is already used by another account, or your last request was already answered. Check the number, or reload this page.",
+      "fileRefused": "This file is not a real JPEG, PNG or PDF, or is larger than 10 MB. Choose another file."
+    }
+  },
+  "queue": {
+    "title": "Students to verify",
+    "intro": "The longest waiting student is first.",
+    "student": "Student",
+    "university": "University",
+    "sent": "Sent",
+    "attempt": "Attempt",
+    "emptyTitle": "Nobody is waiting",
+    "emptyHint": "New requests appear here."
+  },
+  "review": {
+    "title": "Check a student",
+    "back": "Back to the list",
+    "university": "University",
+    "studentId": "Student ID number",
+    "graduation": "Graduation date",
+    "email": "Email",
+    "emailCheck": "Email check",
+    "emailMatches": "Belongs to this university",
+    "emailOther": "Not a university address. This is allowed.",
+    "sent": "Sent",
+    "sentValue": "{date}, attempt {attempt}",
+    "missing": "Not given",
+    "documentTitle": "ID card",
+    "recorded": "The time and your name are recorded when you open it.",
+    "showDocument": "Show the ID card",
+    "documentOf": "ID card of {name}",
+    "openDocument": "Open in a new tab",
+    "noDocument": "There is no picture. It was never uploaded, or it was deleted after the decision.",
+    "decisionTitle": "Decision",
+    "approveTitle": "Everything matches",
+    "approveHint": "The student can send bids at once.",
+    "approve": "Approve",
+    "confirmTitle": "Approve this student?",
+    "confirm": "{name} can send bids until the graduation date.",
+    "rejectTitle": "Something is wrong",
+    "reason": "Reason",
+    "reasonHint": "The student reads this text and can send a new request.",
+    "reject": "Reject",
+    "conflict": "This request cannot be decided this way. Somebody else may have decided it, or the graduation date has passed. Reload this page to see its state.",
+    "approvedTitle": "This student is approved",
+    "rejectedTitle": "This request was rejected",
+    "rejected": "Reason: {reason}"
+  },
+  "inbox": {
+    "title": "Simulated inbox",
+    "intro": "No real email is sent. Every message of SkillBridge ends here, newest first.",
+    "to": "To {email}, {date}",
+    "emptyTitle": "No messages yet",
+    "emptyHint": "Create an account to get the first one."
+  },
+  "demo": {
+    "title": "Demo accounts",
+    "intro": "Try SkillBridge as any of these people. All of them are fake, and their password is {password}.",
+    "staff": "The moderator and the administrator also need a two-factor code. Run “npm run demo:code” in the backend folder to see it.",
+    "use": "Use this account",
+    "useLabel": "Use this account: {email}",
+    "identity": "{role}, {email}",
+    "accounts": {
+      "student": {
+        "title": "Ayesha, a verified student",
+        "text": "Has jobs and contracts in progress."
+      },
+      "pending": {
+        "title": "A student waiting for a decision",
+        "text": "The details were sent and are in the queue."
+      },
+      "rejected": {
+        "title": "A student who was not accepted",
+        "text": "Can correct the details and send them again."
+      },
+      "client": {
+        "title": "A client",
+        "text": "Posts jobs and chooses bids."
+      },
+      "moderator": {
+        "title": "The moderator",
+        "text": "Checks students and reports."
+      },
+      "admin": {
+        "title": "The administrator",
+        "text": "Can do everything a moderator can, and reads the simulated inbox."
       }
     }
   }

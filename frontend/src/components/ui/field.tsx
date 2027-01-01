@@ -3,11 +3,14 @@
 import { useTranslations } from 'next-intl';
 import { type ComponentProps, type ReactNode, useId, useState } from 'react';
 
-interface FieldProps extends ComponentProps<'input'> {
+interface FieldTexts {
   label: string;
   hint?: string;
   error?: string;
 }
+
+const INPUT =
+  'border-line aria-invalid:border-stamp min-h-11 w-full min-w-0 rounded-sm border-2 bg-white px-3 py-2';
 
 const describe = (id: string, hint?: string, error?: string) =>
   [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
@@ -21,12 +24,14 @@ function FieldError({ id, children }: { id: string; children?: string }) {
   );
 }
 
-/** A labelled input. Errors are linked to the input, so screen readers announce them. */
-export function TextField({ label, hint, error, type = 'text', ...props }: FieldProps) {
-  const t = useTranslations('common');
-  const id = useId();
-  const [isShown, setIsShown] = useState(false);
-  const isPassword = type === 'password';
+/** Label, hint and error around one control. Screen readers announce them with the control. */
+function Field({
+  id,
+  label,
+  hint,
+  error,
+  children,
+}: FieldTexts & { id: string; children: ReactNode }) {
   return (
     <div className="grid gap-1">
       <label htmlFor={id} className="font-semibold">
@@ -37,14 +42,34 @@ export function TextField({ label, hint, error, type = 'text', ...props }: Field
           {hint}
         </p>
       )}
+      {children}
+      <FieldError id={id}>{error}</FieldError>
+    </div>
+  );
+}
+
+const linkTo = (id: string, { hint, error }: FieldTexts) => ({
+  id,
+  'aria-invalid': error ? true : undefined,
+  'aria-describedby': describe(id, hint, error),
+});
+
+type TextFieldProps = ComponentProps<'input'> & FieldTexts;
+
+export function TextField({ label, hint, error, type = 'text', ...props }: TextFieldProps) {
+  const t = useTranslations('common');
+  const id = useId();
+  const [isShown, setIsShown] = useState(false);
+  const isPassword = type === 'password';
+  const texts = { label, hint, error };
+  return (
+    <Field id={id} {...texts}>
       <div className="flex">
         <input
           {...props}
-          id={id}
+          {...linkTo(id, texts)}
           type={isPassword && isShown ? 'text' : type}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describe(id, hint, error)}
-          className="border-line aria-invalid:border-stamp min-h-11 w-full min-w-0 rounded-sm border-2 bg-white px-3 py-2"
+          className={INPUT}
         />
         {isPassword && (
           <button
@@ -58,8 +83,56 @@ export function TextField({ label, hint, error, type = 'text', ...props }: Field
           </button>
         )}
       </div>
-      <FieldError id={id}>{error}</FieldError>
-    </div>
+    </Field>
+  );
+}
+
+/** Phones offer both the camera and saved files, because no "capture" is forced (UI-09). */
+export function FileField({ label, hint, error, ...props }: TextFieldProps) {
+  const id = useId();
+  const texts = { label, hint, error };
+  return (
+    <Field id={id} {...texts}>
+      <input
+        {...props}
+        {...linkTo(id, texts)}
+        type="file"
+        className={`${INPUT} file:text-pen file:mr-3 file:font-semibold file:underline`}
+      />
+    </Field>
+  );
+}
+
+export function TextArea({
+  label,
+  hint,
+  error,
+  ...props
+}: ComponentProps<'textarea'> & FieldTexts) {
+  const id = useId();
+  const texts = { label, hint, error };
+  return (
+    <Field id={id} {...texts}>
+      <textarea rows={4} {...props} {...linkTo(id, texts)} className={INPUT} />
+    </Field>
+  );
+}
+
+export function SelectField({
+  label,
+  hint,
+  error,
+  children,
+  ...props
+}: ComponentProps<'select'> & FieldTexts) {
+  const id = useId();
+  const texts = { label, hint, error };
+  return (
+    <Field id={id} {...texts}>
+      <select {...props} {...linkTo(id, texts)} className={INPUT}>
+        {children}
+      </select>
+    </Field>
   );
 }
 

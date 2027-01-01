@@ -10,14 +10,15 @@ import { Notice } from '@/components/ui/notice';
 import { resetPassword } from '@/lib/api/auth.api';
 import { isBadLink, toFailure } from '@/lib/api/errors';
 import { endSession } from '@/lib/session';
+import { useCheckedForm } from '@/lib/forms/use-checked-form';
 
-import { useAuthForm } from './use-auth-form';
+const loadRules = async () => (await import('./schemas')).resetSchema;
 
 export function ResetPasswordForm() {
   const t = useTranslations('auth');
   const token = useSearchParams().get('token');
   const [isDone, setIsDone] = useState(false);
-  const { form, failure, isSubmitting, errorOf, onSubmit } = useAuthForm('reset', {
+  const { form, failure, isSubmitting, errorOf, onSubmit } = useCheckedForm(loadRules, {
     password: '',
   });
 
