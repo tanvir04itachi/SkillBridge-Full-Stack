@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-bangla/standard.css';
+
+/* Colours of a campus wall: mint distemper, white flyers, ballpoint ink and marigold. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-wall: #dcebe5;
+  --color-wall-deep: #b9d3c9;
+  --color-ink: #19213d;
+  --color-ink-soft: #4a5270;
+  --color-pen: #2536a3;
+  --color-pen-deep: #18246f;
+  --color-marigold: #f7b928;
+  --color-stamp: #a8203a;
+  --color-leaf: #0c5f43;
+  --color-line: #7f88a3;
+
+  /* One family for Bangla and English. Headings use a narrower width of it. */
+  --font-anek: 'Anek Bangla Variable', sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 1rem;
+  }
+  body {
+    @apply bg-wall font-anek text-ink min-h-dvh text-[1.0625rem] leading-relaxed;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-balance;
+    font-stretch: 88%;
+  }
+  h1 {
+    @apply text-4xl leading-[1.12] font-bold sm:text-5xl;
+  }
+  h2 {
+    @apply text-2xl leading-tight font-bold sm:text-3xl;
+  }
+  h3 {
+    @apply text-xl leading-snug font-semibold;
+  }
+  :focus-visible {
+    @apply outline-pen outline-3 outline-offset-2;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
