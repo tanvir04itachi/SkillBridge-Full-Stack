@@ -4,14 +4,18 @@ The website of SkillBridge, in English and Bangla. Built with Next.js 16, React 
 
 ## What is ready
 
-| Page                                       | Address                                         |
-| ------------------------------------------ | ----------------------------------------------- |
-| Landing page, how it works, terms, privacy | `/`, `/how-it-works`, `/terms`, `/privacy`      |
-| Registration and email confirmation        | `/register`, `/confirm-email`                   |
-| Login and password reset                   | `/login`, `/forgot-password`, `/reset-password` |
-| Account overview and signed-in devices     | `/dashboard`                                    |
+| Page                                                 | Address                                         |
+| ---------------------------------------------------- | ----------------------------------------------- |
+| Landing page, how it works, terms, privacy           | `/`, `/how-it-works`, `/terms`, `/privacy`      |
+| Registration and email confirmation                  | `/register`, `/confirm-email`                   |
+| Login and password reset                             | `/login`, `/forgot-password`, `/reset-password` |
+| Account overview and signed-in devices               | `/dashboard`                                    |
+| Student verification                                 | `/student/verification`                         |
+| Verification queue for moderators and administrators | `/admin/verification`                           |
+| Simulated inbox for administrators                   | `/dev/mail-inbox`                               |
+| Demo accounts                                        | `/dev/demo-accounts`                            |
 
-Jobs, bids, contracts, wallet and the staff pages are not built yet. Their API can be tried at `http://localhost:4000/docs`.
+Jobs, bids, contracts, wallet and the other staff pages are not built yet. Their API can be tried at `http://localhost:4000/docs`.
 
 ## Run it
 
@@ -22,9 +26,9 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000** and log in with a [demo account](../README.md#demo-accounts). If the backend runs at another address, copy `.env.example` to `.env.local` and change it there.
+Open **http://localhost:3000** and choose **Demo accounts** at the bottom of the page. If the backend runs at another address, copy `.env.example` to `.env.local` and change it there.
 
-New accounts must confirm their email. No real email is sent: log in to the API reference as the administrator, open `GET /api/v1/dev/mail-inbox`, and follow the link in the message.
+New accounts must confirm their email. No real email is sent: log in as the administrator, open **Simulated inbox**, and follow the link in the message. The two-factor codes of the administrator and the moderator come from `npm run demo:code` in the backend folder.
 
 ## Commands
 
@@ -46,7 +50,7 @@ The browser tests need the backend's packages and `.env`. They start their own b
 | `src/components`    | Shared buttons, fields, tables, header and footer |
 | `src/features`      | Parts that belong to one feature, such as login   |
 | `src/i18n/messages` | All texts, in `en.json` and `bn.json`             |
-| `src/lib`           | API client, session and money formatting          |
+| `src/lib`           | API client, session, forms and money formatting   |
 | `e2e`               | Browser tests                                     |
 
 ## Rules that the tests check

@@ -1,14 +1,21 @@
 import { expect, test } from '@playwright/test';
 
-import { adminCode, API, createAccount, logIn, newEmail, PASSWORD } from './helpers';
+import {
+  createAccount,
+  expectAccessible,
+  expectNoSideways,
+  logIn,
+  logInAsStaff,
+  newEmail,
+  PASSWORD,
+  SAMPLE_CARD,
+} from './helpers';
 
-test('goes from registration to login and password reset', async ({ page }, info) => {
+test('goes from registration to login, password reset and verification', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'The administrator code works only once.');
   const email = newEmail();
   await page.goto('/register');
-  await page.getByRole('radio', { name: /Hire a student/ }).check();
-  await page.getByLabel('Full name').fill('Browser Client');
-  await page.getByLabel('Organisation name').fill('Browser Shop');
+  await page.getByLabel('Full name').fill('Browser Student');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('checkbox').check();
@@ -18,26 +25,22 @@ test('goes from registration to login and password reset', async ({ page }, info
   await logIn(page, email);
   await expect(page.getByRole('main').getByRole('alert')).toContainText('confirm your email first');
 
-  // The administrator signs in with a second step, and reads the simulated inbox.
-  await logIn(page, 'admin@skillbridge.demo');
-  const answer = page.waitForResponse((r) => r.url().endsWith('/auth/login') && r.ok());
-  await page.getByLabel('Two-factor code').fill(adminCode());
-  await page.getByRole('button', { name: 'Log in' }).click();
-  const token = (await (await answer).json()).data.accessToken as string;
-  await expect(page.getByText('Administrator', { exact: true })).toBeVisible();
-  const linkFor = async (path: string): Promise<string> => {
-    const inbox = await page.request.get(`${API}/dev/mail-inbox?limit=100`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const { data } = (await inbox.json()) as { data: { recipientEmail: string; body: string }[] };
-    const mail = data.find((item) => item.recipientEmail === email && item.body.includes(path));
-    return mail?.body.match(/http\S+/)?.[0] ?? '';
-  };
-  const confirmation = await linkFor('/confirm-email');
-  await page.getByRole('button', { name: 'Log out', exact: true }).click();
-  await expect(page).toHaveURL('/');
-
-  await page.goto(confirmation);
+  // The administrator opens the message in the simulated inbox.
+  await logInAsStaff(page, 'admin');
+  await page.getByRole('link', { name: 'Simulated inbox' }).click();
+  const message = (subject: RegExp) =>
+    page.getByRole('listitem').filter({ hasText: email }).filter({ hasText: subject });
+  await message(/Confirm your/)
+    .locator('summary')
+    .click();
+  await expectAccessible(page);
+  await expectNoSideways(page);
+  const confirmation = message(/Confirm your/).getByRole('link');
+  await expect(confirmation).toHaveAttribute('href', /^\/confirm-email\?token=/);
+  const inbox = await page.context().newPage();
+  await inbox.goto('/dev/mail-inbox');
+  await expect(inbox.getByRole('button', { name: 'Refresh' })).toBeVisible();
+  await confirmation.click();
   await page.getByRole('button', { name: 'Confirm my email' }).click();
   await expect(page.getByText('Your email is confirmed')).toBeVisible();
 
@@ -45,7 +48,15 @@ test('goes from registration to login and password reset', async ({ page }, info
   await page.getByLabel('Email').fill(email);
   await page.getByRole('button', { name: 'Send the link' }).click();
   await expect(page.getByText('Check your inbox')).toBeVisible();
-  const reset = await linkFor('/reset-password');
+  await inbox.getByRole('button', { name: 'Refresh' }).click();
+  const resetMail = inbox.getByRole('listitem').filter({ hasText: email }).first();
+  await resetMail.locator('summary').click();
+  const reset = (await resetMail.getByRole('link').getAttribute('href'))!;
+  expect(reset).toMatch(/^\/reset-password\?token=/);
+  await inbox.goto('/dashboard');
+  await inbox.getByRole('button', { name: 'Log out', exact: true }).click();
+  await expect(inbox).toHaveURL('/');
+  await inbox.close();
   await page.goto(reset);
   await page.getByLabel('New password').fill('NewDemoPass!456');
   await page.getByRole('button', { name: 'Save new password' }).click();
@@ -58,8 +69,14 @@ test('goes from registration to login and password reset', async ({ page }, info
   await expect(page.getByText('This link is not valid')).toBeVisible();
 
   await logIn(page, email, 'NewDemoPass!456');
-  await expect(page.getByRole('heading', { name: 'Hello, Browser Client' })).toBeVisible();
-  await expect(page.getByText('Email confirmed', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hello, Browser Student' })).toBeVisible();
+  await page.getByRole('link', { name: 'Open verification' }).click();
+  await page.getByLabel('University').selectOption({ index: 1 });
+  await page.getByLabel('Student ID number').fill('DEMO-BROWSER-0001');
+  await page.getByLabel('Expected graduation date').fill('2035-12-31');
+  await page.getByLabel('Picture of the ID card').setInputFiles(SAMPLE_CARD);
+  await page.getByRole('button', { name: 'Send for checking' }).click();
+  await expect(page.getByText('You sent student ID DEMO-BROWSER-0001')).toBeVisible();
 });
 
 test('explains mistakes beside the field', async ({ page }) => {

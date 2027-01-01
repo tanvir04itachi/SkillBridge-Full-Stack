@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
 import { forgotPassword, resendConfirmation } from '@/lib/api/auth.api';
+import { useCheckedForm } from '@/lib/forms/use-checked-form';
 
-import { useAuthForm } from './use-auth-form';
+const loadRules = async () => (await import('./schemas')).emailSchema;
 
 const ACTIONS = { forgot: forgotPassword, resend: resendConfirmation };
 
@@ -24,7 +25,7 @@ export function EmailForm({
 }) {
   const t = useTranslations('auth');
   const [isSent, setIsSent] = useState(false);
-  const { form, failure, isSubmitting, errorOf, onSubmit } = useAuthForm('email', {
+  const { form, failure, isSubmitting, errorOf, onSubmit } = useCheckedForm(loadRules, {
     email: '',
   });
 

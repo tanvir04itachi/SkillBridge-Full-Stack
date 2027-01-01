@@ -8,11 +8,13 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
+import { DEMO_PASSWORD, findDemoAccount } from '@/features/demo/demo-accounts';
 import { login } from '@/lib/api/auth.api';
 import { toFailure } from '@/lib/api/errors';
 import { useSession } from '@/lib/session';
+import { useCheckedForm } from '@/lib/forms/use-checked-form';
 
-import { useAuthForm } from './use-auth-form';
+const loadRules = async () => (await import('./schemas')).loginSchema;
 
 /** Only addresses of this website are allowed, so a link cannot send people somewhere else. */
 function safeTarget(next: string | null): string {
@@ -22,12 +24,14 @@ function safeTarget(next: string | null): string {
 export function LoginForm() {
   const t = useTranslations('auth');
   const router = useRouter();
-  const target = safeTarget(useSearchParams().get('next'));
+  const search = useSearchParams();
+  const target = safeTarget(search.get('next'));
+  const demoEmail = findDemoAccount(search.get('demo'))?.email;
   const { status } = useSession();
   const [needsCode, setNeedsCode] = useState(false);
-  const { form, failure, isSubmitting, errorOf, onSubmit } = useAuthForm('login', {
-    email: '',
-    password: '',
+  const { form, failure, isSubmitting, errorOf, onSubmit } = useCheckedForm(loadRules, {
+    email: demoEmail ?? '',
+    password: demoEmail ? DEMO_PASSWORD : '',
     twoFactorCode: '',
   });
 
@@ -89,6 +93,9 @@ export function LoginForm() {
           {t('login.register')}
         </Link>
       </p>
+      <Link href="/dev/demo-accounts" className="text-pen font-semibold underline">
+        {t('login.demo')}
+      </Link>
     </form>
   );
 }

@@ -10,6 +10,8 @@ interface ConfirmDialogProps {
   /** Names the thing that is affected (UI-05). */
   message: string;
   confirmLabel: string;
+  /** Use "primary" when nothing is lost. */
+  variant?: 'danger' | 'primary';
   isBusy?: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -17,7 +19,7 @@ interface ConfirmDialogProps {
 
 /** Show it only while it is needed. The browser keeps the focus inside and closes it with Escape. */
 export function ConfirmDialog(props: ConfirmDialogProps) {
-  const { title, message, confirmLabel, isBusy, onConfirm, onClose } = props;
+  const { title, message, confirmLabel, variant = 'danger', isBusy, onConfirm, onClose } = props;
   const t = useTranslations('common');
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -44,7 +46,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
         <Button variant="secondary" onClick={onClose}>
           {t('cancel')}
         </Button>
-        <Button variant="danger" isBusy={isBusy} onClick={onConfirm}>
+        <Button variant={variant} isBusy={isBusy} onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </div>

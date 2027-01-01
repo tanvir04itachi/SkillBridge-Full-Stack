@@ -10,8 +10,9 @@ import { Checkbox, RadioCards, TextField } from '@/components/ui/field';
 import { Notice } from '@/components/ui/notice';
 import { register as createAccount } from '@/lib/api/auth.api';
 import { toFailure } from '@/lib/api/errors';
+import { useCheckedForm } from '@/lib/forms/use-checked-form';
 
-import { useAuthForm } from './use-auth-form';
+const loadRules = async () => (await import('./schemas')).registerSchema;
 
 /** Opens in a new tab, so nothing typed into the form is lost. */
 const legalLink = (href: string) =>
@@ -26,7 +27,7 @@ const legalLink = (href: string) =>
 export function RegisterForm() {
   const t = useTranslations('auth');
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const { form, failure, isSubmitting, errorOf, onSubmit } = useAuthForm('register', {
+  const { form, failure, isSubmitting, errorOf, onSubmit } = useCheckedForm(loadRules, {
     role: 'STUDENT',
     fullName: '',
     organizationName: '',
@@ -54,6 +55,9 @@ export function RegisterForm() {
         <Notice tone="success" title={t('register.doneTitle')}>
           <p>{t('register.done', { email: sentTo })}</p>
           <p className="text-ink-soft mt-2">{t('register.demoInbox')}</p>
+          <Link href="/dev/mail-inbox" className="text-pen font-semibold underline">
+            {t('register.openInbox')}
+          </Link>
         </Notice>
         <ButtonLink href="/login">{t('backToLogin')}</ButtonLink>
       </>
