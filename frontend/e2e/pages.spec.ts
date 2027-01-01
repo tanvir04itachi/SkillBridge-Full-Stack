@@ -78,7 +78,16 @@ test('keyboard users can skip to the content', async ({ page }) => {
 
 test('loads at most 200 KB of scripts for each page', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'The scripts are the same on a phone.');
-  for (const path of ['/', '/login', '/register', '/dashboard', '/student/verification']) {
+  for (const path of [
+    '/',
+    '/login',
+    '/register',
+    '/dashboard',
+    '/student/verification',
+    '/student/profile',
+    '/student/skills',
+    '/students/STU-01',
+  ]) {
     if (path === '/dashboard') {
       await logIn(page, 'student.one@aiub.demo');
       await expect(page).toHaveURL(path);

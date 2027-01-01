@@ -13,6 +13,7 @@ import {
 
 test('goes from registration to login, password reset and verification', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'The administrator code works only once.');
+  test.setTimeout(90_000); // It may have to wait for a new two-factor code.
   const email = newEmail();
   await page.goto('/register');
   await page.getByLabel('Full name').fill('Browser Student');
@@ -163,4 +164,22 @@ test('says what to do when the backend does not answer', async ({ page }) => {
   await page.route('**/api/v1/auth/login', (route) => route.abort());
   await logIn(page, 'client.one@skillbridge.demo');
   await expect(page.getByText('The server did not answer')).toBeVisible();
+});
+
+test('keeps the session when the backend is busy or unreachable', async ({ page }) => {
+  await logIn(page, 'student.two@sbit.demo');
+  await expect(page).toHaveURL('/dashboard');
+  const refresh = '**/api/v1/auth/refresh';
+  const retry = page.getByRole('button', { name: 'Try again' });
+  await page.route(refresh, (route) => route.fulfill({ status: 429, json: {} }));
+  await page.reload();
+  await expect(retry).toBeVisible();
+  await expect(page).toHaveURL('/dashboard');
+  await page.unroute(refresh);
+  await page.route(refresh, (route) => route.abort());
+  await retry.click();
+  await expect(page.getByText('The server did not answer')).toBeVisible();
+  await page.unroute(refresh);
+  await retry.click();
+  await expect(page.getByRole('link', { name: 'My skills' })).toBeVisible();
 });

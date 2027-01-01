@@ -6,9 +6,11 @@ import { type ReactNode, useEffect } from 'react';
 
 import { ButtonLink } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
-import { LoadingState } from '@/components/ui/states';
+import { ErrorState, LoadingState } from '@/components/ui/states';
+import { useFailureText } from '@/lib/api/errors';
 import type { Role, User } from '@/lib/api/types';
-import { useSession } from '@/lib/session';
+import { restoreSession } from '@/lib/restore-session';
+import { useSession, waitForSession } from '@/lib/session';
 
 /** Sends visitors to the login page. This only helps people; the backend checks every request. */
 export function RequireSession({
@@ -20,6 +22,7 @@ export function RequireSession({
   children: (user: User) => ReactNode;
 }) {
   const t = useTranslations();
+  const toText = useFailureText();
   const session = useSession();
   const router = useRouter();
   const path = usePathname();
@@ -29,6 +32,17 @@ export function RequireSession({
     if (isGuest) router.replace(`/login?next=${encodeURIComponent(path)}`);
   }, [isGuest, router, path]);
 
+  if (session.status === 'failed') {
+    return (
+      <ErrorState
+        message={toText(session.error)}
+        onRetry={() => {
+          waitForSession();
+          void restoreSession();
+        }}
+      />
+    );
+  }
   if (session.status !== 'signed-in') return <LoadingState />;
   if (roles && !roles.includes(session.user.role)) {
     return (

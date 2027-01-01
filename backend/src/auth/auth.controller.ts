@@ -38,6 +38,9 @@ import { AuthRateLimitGuard } from '@/auth/auth-rate-limit.guard';
 import { AuthService } from '@/auth/auth.service';
 import { swaggerExamples } from '@/common/swagger/swagger-examples';
 
+/** Every page load refreshes once, so this needs more room than a login. */
+const refreshLimit = (): number => Math.max(30, Number(process.env.AUTH_RATE_LIMIT) || 0);
+
 @ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
@@ -138,7 +141,7 @@ export class AuthController {
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthRateLimitGuard)
-  @Throttle({ ip: { limit: 30, ttl: 60_000 } })
+  @Throttle({ ip: { limit: refreshLimit, ttl: 60_000 } })
   @ApiCookieAuth('refresh-cookie')
   @ApiOperation({ summary: 'Rotate the refresh token cookie and issue a new access token' })
   @ApiResponse({

@@ -34,13 +34,18 @@ export async function logIn(page: Page, email: string, password = PASSWORD): Pro
   await page.getByRole('button', { name: 'Log in' }).click();
 }
 
-/** Uses the demo accounts page. Call it once in a run for each staff account. */
+/** Uses the demo accounts page. Waits for the next code when another test used this one. */
 export async function logInAsStaff(page: Page, who: keyof typeof STAFF_SECRETS): Promise<void> {
   await page.goto('/dev/demo-accounts');
   await page.getByRole('button', { name: `Use this account: ${who}@skillbridge.demo` }).click();
   await page.getByRole('button', { name: 'Log in' }).click();
-  await page.getByLabel('Two-factor code').fill(staffCode(who));
-  await page.getByRole('button', { name: 'Log in' }).click();
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    await page.getByLabel('Two-factor code').fill(staffCode(who));
+    const answer = page.waitForResponse((response) => response.url().endsWith('/auth/login'));
+    await page.getByRole('button', { name: 'Log in' }).click();
+    if ((await answer).ok()) break;
+    await page.waitForTimeout(30_500 - (Date.now() % 30_000));
+  }
   await expect(page).toHaveURL('/dashboard');
 }
 

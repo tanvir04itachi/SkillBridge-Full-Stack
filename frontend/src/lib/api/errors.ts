@@ -38,6 +38,7 @@ export function useFailureText(): (error: unknown) => string {
     if (status === 429) return t('tooMany');
     if (status === 401) return t('signedOut');
     if (status === 403) return t('notAllowed');
+    if (status === 404) return t('missing');
     if (status >= 500) return t('server');
     return t('invalid');
   };

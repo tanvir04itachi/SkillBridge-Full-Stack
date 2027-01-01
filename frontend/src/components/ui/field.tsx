@@ -10,7 +10,7 @@ interface FieldTexts {
 }
 
 const INPUT =
-  'border-line aria-invalid:border-stamp min-h-11 w-full min-w-0 rounded-sm border-2 bg-white px-3 py-2';
+  'border-line aria-invalid:border-stamp min-h-12 w-full min-w-0 rounded-sm border-2 bg-white px-3 py-2';
 
 const describe = (id: string, hint?: string, error?: string) =>
   [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
@@ -129,7 +129,7 @@ export function SelectField({
   const texts = { label, hint, error };
   return (
     <Field id={id} {...texts}>
-      <select {...props} {...linkTo(id, texts)} className={INPUT}>
+      <select {...props} {...linkTo(id, texts)} className={`${INPUT} h-12 py-0!`}>
         {children}
       </select>
     </Field>

@@ -10,21 +10,29 @@ import { Notice } from '@/components/ui/notice';
 import { RequireSession } from '@/features/auth/require-session';
 import { logout } from '@/lib/api/auth.api';
 import { useFailureText } from '@/lib/api/errors';
-import type { Role, User } from '@/lib/api/types';
+import type { User } from '@/lib/api/types';
 
 import { DeviceSessions } from './device-sessions';
 
 const DOCS_URL = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000'}/docs`;
 
-const INBOX = { key: 'inbox', href: '/dev/mail-inbox' } as const;
 const QUEUE = { key: 'queue', href: '/admin/verification' } as const;
-const VERIFICATION = { key: 'verification', href: '/student/verification' } as const;
-const PAGES: Record<Role, (typeof INBOX | typeof QUEUE | typeof VERIFICATION)[]> = {
-  STUDENT: [VERIFICATION],
-  CLIENT: [],
-  MODERATOR: [QUEUE],
-  ADMIN: [QUEUE, INBOX],
-};
+const SKILL_REVIEWS = { key: 'skillReviews', href: '/admin/skill-reviews' } as const;
+const PAGES = {
+  STUDENT: [
+    { key: 'profile', href: '/student/profile' },
+    { key: 'skills', href: '/student/skills' },
+    { key: 'verification', href: '/student/verification' },
+  ],
+  CLIENT: [{ key: 'clientProfile', href: '/client/profile' }],
+  MODERATOR: [QUEUE, SKILL_REVIEWS],
+  ADMIN: [
+    QUEUE,
+    SKILL_REVIEWS,
+    { key: 'skillAdmin', href: '/admin/skills' },
+    { key: 'inbox', href: '/dev/mail-inbox' },
+  ],
+} as const;
 
 function Overview({ user }: { user: User }) {
   const t = useTranslations('account');
@@ -78,15 +86,13 @@ function Overview({ user }: { user: User }) {
           </ButtonLink>
         </Notice>
       )}
-      {PAGES[user.role].length > 0 && (
-        <nav aria-label={t('linksLabel')} className="flex flex-wrap gap-3">
-          {PAGES[user.role].map(({ key, href }) => (
-            <ButtonLink key={key} href={href} variant="secondary">
-              {t(`links.${key}`)}
-            </ButtonLink>
-          ))}
-        </nav>
-      )}
+      <nav aria-label={t('linksLabel')} className="flex flex-wrap gap-3">
+        {PAGES[user.role].map(({ key, href }) => (
+          <ButtonLink key={key} href={href} variant="secondary">
+            {t(`links.${key}`)}
+          </ButtonLink>
+        ))}
+      </nav>
       <Facts facts={facts} />
       <Notice title={t('comingTitle')}>{t('coming', { docs: DOCS_URL })}</Notice>
       <DeviceSessions />

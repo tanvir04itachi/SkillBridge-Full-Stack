@@ -5,6 +5,8 @@ import type { SessionResponse, User } from '@/lib/api/types';
 export type Session =
   | { status: 'loading'; user: null }
   | { status: 'guest'; user: null }
+  /** The backend could not say whether the session is valid, for example without a connection. */
+  | { status: 'failed'; user: null; error: unknown }
   | { status: 'signed-in'; user: User };
 
 /** Only remembers that a session may exist. It holds no secret. */
@@ -34,6 +36,13 @@ export function endSession(): void {
   localStorage.removeItem(HINT_KEY);
   change(GUEST, null);
 }
+
+/** Keeps a session that may still be valid, so the person can try again without logging in. */
+export function failSession(error: unknown): void {
+  if (session.status !== 'signed-in') change({ status: 'failed', user: null, error }, null);
+}
+
+export const waitForSession = (): void => change(LOADING, null);
 
 /** Shows a newer state of the account, for example after a moderator's decision. */
 export function updateUser(user: User): void {

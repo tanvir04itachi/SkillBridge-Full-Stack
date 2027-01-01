@@ -35,7 +35,8 @@ export function PagedList<Row>({
 }: {
   loadPage: (cursor?: string) => Promise<Page<Row>>;
   empty: ReactNode;
-  children: (rows: Row[]) => ReactNode;
+  /** Call `reload` after a change. */
+  children: (rows: Row[], reload: () => Promise<void>) => ReactNode;
 }) {
   const t = useTranslations('common');
   const toText = useFailureText();
@@ -45,7 +46,7 @@ export function PagedList<Row>({
     <Resource state={state} onRetry={retry}>
       {() => (
         <div className="grid grid-cols-1 gap-4">
-          {rows.length === 0 ? empty : children(rows)}
+          {rows.length === 0 ? empty : children(rows, reload)}
           {moreError !== null && <Notice tone="error" title={toText(moreError)} />}
           <div className="flex flex-wrap gap-3">
             {hasMore && (

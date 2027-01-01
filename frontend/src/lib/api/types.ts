@@ -69,3 +69,125 @@ export interface SimulatedEmail {
   body: string;
   sentAt: string;
 }
+
+export type SkillLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+export type Availability = 'AVAILABLE' | 'LIMITED' | 'UNAVAILABLE';
+type ReviewState = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface StudentSkill {
+  skillId: string;
+  name: string;
+  level: SkillLevel;
+  evidenceSource: 'SELF_DECLARED' | 'QUIZ_ASSESSED' | 'CERTIFICATE_BACKED' | 'CONTRACT_PROVEN';
+}
+
+export interface CertificateState {
+  skillId: string;
+  status: ReviewState;
+  rejectionReason: string | null;
+}
+
+export interface SkillProposal {
+  id: string;
+  name: string;
+  status: ReviewState;
+  rejectionReason: string | null;
+}
+
+/** The own profile of a student. */
+export interface StudentProfile {
+  universityId: string | null;
+  graduationDate: string | null;
+  programme: string | null;
+  batch: string | null;
+  biography: string | null;
+  portfolioUrl: string | null;
+  availabilityStatus: Availability;
+  isHidden: boolean;
+  skills: StudentSkill[];
+  certificates: CertificateState[];
+  proposals: SkillProposal[];
+}
+
+export interface ClientProfile {
+  organizationName: string;
+  organizationType: string | null;
+  website: string | null;
+  contactPerson: string | null;
+  biography: string | null;
+  isHidden: boolean;
+}
+
+export interface Review {
+  id: string;
+  rating: number;
+  comment: string | null;
+  response: string | null;
+  publishedAt: string;
+  reviewerName: string;
+}
+
+export interface PublicStudent {
+  id: string;
+  displayName: string;
+  universityName: string | null;
+  programme: string | null;
+  batch: string | null;
+  biography: string | null;
+  portfolioUrl: string | null;
+  availabilityStatus: Availability;
+  /** The database sends averages as text. */
+  ratingAverage: string | number;
+  ratingCount: number;
+  completedContractCount: number;
+  withdrawnContractCount: number;
+  missedDeadlineCount: number;
+  isAlumni: boolean;
+  isVerifiedStudent: boolean;
+  isOnStudyBreak: boolean;
+  skills: StudentSkill[];
+  portfolio: { contractId: string; title: string; completedAt: string }[];
+  reviews: Review[];
+}
+
+export interface PublicClient {
+  id: string;
+  organizationName: string;
+  organizationType: string | null;
+  website: string | null;
+  biography: string | null;
+  ratingAverage: string | number;
+  ratingCount: number;
+  completedContractCount: number;
+  totalContracts: string | number;
+  disputeRatePercent: string | number;
+  reviews: Review[];
+}
+
+export interface SkillCategory {
+  id: string;
+  name: string;
+  skills: { id: string; name: string }[];
+}
+
+export interface StaffSkillCategory {
+  id: string;
+  name: string;
+  isActive: boolean;
+  skills: { id: string; name: string; isActive: boolean }[];
+}
+
+interface PendingItem {
+  id: string;
+  studentId: string;
+  studentName: string;
+  createdAt: string;
+}
+export interface PendingProposal extends PendingItem {
+  name: string;
+  categoryId: string;
+}
+export interface PendingCertificate extends PendingItem {
+  skillName: string;
+  fileId: string;
+}

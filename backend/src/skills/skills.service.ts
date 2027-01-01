@@ -63,6 +63,45 @@ export class SkillsService {
     );
   }
 
+  /** Also lists what is hidden, so an administrator can show it again. */
+  async listTaxonomyForStaff(): Promise<
+    Array<{
+      id: string;
+      name: string;
+      isActive: boolean;
+      skills: Array<{ id: string; name: string; isActive: boolean }>;
+    }>
+  > {
+    return sql(
+      this.dataSource,
+      `SELECT c.id, c.name, c.is_active, COALESCE(
+         jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'isActive', s.is_active)
+           ORDER BY s.name) FILTER (WHERE s.id IS NOT NULL), '[]') AS skills
+       FROM skill_categories c LEFT JOIN skills s ON s.category_id = c.id
+       GROUP BY c.id ORDER BY c.name`,
+    );
+  }
+
+  /** What a student sent for review: the latest certificate of each skill, and all proposals. */
+  async listReviewsOfStudent(studentId: string) {
+    const [certificates, proposals] = await Promise.all([
+      sql<{ skillId: string; status: string; rejectionReason: string | null }>(
+        this.dataSource,
+        `SELECT DISTINCT ON (skill_id) skill_id, status, rejection_reason
+         FROM skill_certificates WHERE student_id = $1
+         ORDER BY skill_id, created_at DESC, id DESC`,
+        [studentId],
+      ),
+      sql<{ id: string; name: string; status: string; rejectionReason: string | null }>(
+        this.dataSource,
+        `SELECT id, name, status, rejection_reason FROM skill_proposals
+         WHERE student_id = $1 ORDER BY created_at DESC, id DESC LIMIT 20`,
+        [studentId],
+      ),
+    ]);
+    return { certificates, proposals };
+  }
+
   async assertCategory(categoryId: string, manager?: EntityManager): Promise<void> {
     const exists = await (manager ?? this.dataSource.manager).existsBy(SkillCategory, {
       id: categoryId,

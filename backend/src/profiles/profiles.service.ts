@@ -103,13 +103,14 @@ export class ProfilesService {
   }
 
   async getOwnStudent(studentId: string) {
-    const [profile, skills] = await Promise.all([
+    const [profile, skills, reviews] = await Promise.all([
       this.dataSource.getRepository(StudentProfile).findOneBy({ userId: studentId }),
       this.skillsService.listForStudent(studentId),
+      this.skillsService.listReviewsOfStudent(studentId),
     ]);
     if (!profile) throw new NotFoundException('Profile not found.');
     const { hiddenAt, ...details } = profile;
-    return { ...details, isHidden: hiddenAt !== null, skills };
+    return { ...details, isHidden: hiddenAt !== null, skills, ...reviews };
   }
 
   async getOwnClient(clientId: string) {

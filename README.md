@@ -43,7 +43,7 @@ SkillBridge is under active development.
 | Jobs, search, matching and bids | Built |
 | Contracts, simulated escrow and wallet | Built |
 | Reviews, disputes, messaging and admin tools | Built |
-| Website: landing page, registration, login, student verification and simulated inbox | Built, in English and Bangla |
+| Website: accounts, student verification, profiles, skills and simulated inbox | Built, in English and Bangla |
 | Website: jobs, contracts, wallet and other staff pages | Not built yet |
 
 ## Technology

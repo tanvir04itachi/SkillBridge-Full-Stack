@@ -196,7 +196,8 @@
     "document": "Choose a file.",
     "documentType": "Choose a JPEG, PNG or PDF file.",
     "documentSize": "Choose a file of at most 10 MB.",
-    "reasonShort": "Use at least 5 characters, so the student knows what to correct."
+    "reasonShort": "Use at least 10 characters, so the student knows what to correct.",
+    "url": "Enter a full address that starts with https://."
   },
   "errors": {
     "offline": "The server did not answer. Check that the backend is running, then try again.",
@@ -208,7 +209,8 @@
     "pageTitle": "This page could not be shown",
     "notFoundTitle": "This page does not exist",
     "notFound": "The address may be mistyped, or the page was removed.",
-    "goHome": "Go to the home page"
+    "goHome": "Go to the home page",
+    "missing": "This was not found. It may have been removed. Go back and choose another one."
   },
   "account": {
     "title": "Hello, {name}",
@@ -257,7 +259,12 @@
     "links": {
       "verification": "Student verification",
       "queue": "Students to verify",
-      "inbox": "Simulated inbox"
+      "inbox": "Simulated inbox",
+      "profile": "My profile",
+      "skills": "My skills",
+      "clientProfile": "Organisation profile",
+      "skillReviews": "Certificates and new skills",
+      "skillAdmin": "Skill list"
     },
     "linksLabel": "Your pages",
     "verifyTitle": "You are not verified yet",
@@ -436,6 +443,164 @@
         "title": "The administrator",
         "text": "Can do everything a moderator can, and reads the simulated inbox."
       }
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "intro": "Clients see this when you send a bid. Your email and student ID are never shown.",
+    "clientTitle": "Organisation profile",
+    "clientIntro": "Students see this before they send you a bid. Your email is never shown.",
+    "hidden": "A moderator has hidden your text and link. Other people cannot see them.",
+    "fullName": "Display name",
+    "availability": "Availability",
+    "availabilities": {
+      "AVAILABLE": "Available for work",
+      "LIMITED": "Has little time",
+      "UNAVAILABLE": "Not available"
+    },
+    "university": "University",
+    "graduation": "Expected graduation date",
+    "checkedAgain": "If you change this, you must be verified again.",
+    "fromVerification": "Your university and graduation date come from your verification.",
+    "missing": "Not given",
+    "programme": "Programme",
+    "programmeHint": "For example Software Engineering.",
+    "batch": "Batch",
+    "biography": "About you",
+    "biographyHint": "What you can do and what you have made, in at most 1000 characters.",
+    "portfolio": "Portfolio address",
+    "urlHint": "A full address, such as https://example.com.",
+    "urlRefused": "This web address was not accepted. Check it, or leave it empty.",
+    "organizationName": "Organisation name",
+    "organizationType": "Type of organisation",
+    "organizationTypeHint": "For example shop, school or NGO.",
+    "contactPerson": "Contact person",
+    "contactPersonHint": "Only you can see this.",
+    "website": "Website",
+    "about": "About the organisation",
+    "aboutHint": "At most 1000 characters.",
+    "save": "Save profile",
+    "saved": "Your profile is saved",
+    "seePublic": "See it as a client",
+    "seePublicClient": "See it as a student",
+    "confirmTitle": "Save and verify again?",
+    "confirm": "You changed your university or graduation date. You cannot send new bids until a moderator has checked your student ID again. Your contracts continue.",
+    "confirmAction": "Save and verify again"
+  },
+  "publicProfile": {
+    "studentTitle": "Student profile",
+    "clientTitle": "Client profile",
+    "verified": "Verified student",
+    "notVerified": "Not verified",
+    "graduate": "Graduate",
+    "batch": "batch {batch}",
+    "rating": "Rating",
+    "studyBreak": "On a study break",
+    "completed": "Completed contracts",
+    "withdrawn": "Contracts the student left",
+    "missed": "Ended after a missed deadline",
+    "contracts": "Contracts",
+    "disputes": "Contracts with a dispute",
+    "about": "About",
+    "skills": "Skills",
+    "noSkills": "No skills added yet.",
+    "skillDetail": "{level}, {evidence}",
+    "work": "Finished work"
+  },
+  "reputation": {
+    "noRating": "No reviews yet",
+    "rating": "{average} of 5, from {count, plural, one {# review} other {# reviews}}",
+    "reviews": "Reviews",
+    "noReviews": "Reviews appear after the first finished contract.",
+    "stars": "{rating} of 5, by {name}",
+    "response": "Answer: {text}"
+  },
+  "skills": {
+    "title": "My skills",
+    "intro": "Jobs are matched to these skills. Certificates and finished contracts make them more trustworthy.",
+    "levels": {
+      "BEGINNER": "Beginner",
+      "INTERMEDIATE": "Intermediate",
+      "ADVANCED": "Advanced"
+    },
+    "evidence": {
+      "SELF_DECLARED": "stated by the student",
+      "QUIZ_ASSESSED": "passed a quiz",
+      "CERTIFICATE_BACKED": "certificate checked",
+      "CONTRACT_PROVEN": "proven in contracts"
+    },
+    "addTitle": "Add a skill",
+    "skill": "Skill",
+    "chooseSkill": "Choose a skill",
+    "level": "Your level",
+    "levelOf": "Level in {skill}",
+    "add": "Add skill",
+    "full": "You have {max} skills, which is the most a profile can have. Remove one to add another.",
+    "ownTitle": "On your profile: {count} of {max}",
+    "emptyTitle": "No skills yet",
+    "emptyHint": "Add your first skill above.",
+    "remove": "Remove",
+    "removeLabel": "Remove {skill}",
+    "removeTitle": "Remove this skill?",
+    "removeText": "{skill} and its evidence are removed from your profile.",
+    "addCertificate": "Add a certificate",
+    "addCertificateLabel": "Add a certificate for {skill}",
+    "certificateOf": "Certificate for {skill}",
+    "certificateHint": "Use only a fake certificate. JPEG, PNG or PDF, at most 10 MB.",
+    "sendCertificate": "Send for checking",
+    "certificateWaiting": "A moderator is checking your certificate.",
+    "certificateRejected": "Your certificate was not accepted. Reason: {reason}",
+    "proposeTitle": "Is a skill missing?",
+    "proposeHint": "Propose it. You can choose it after a moderator has approved it.",
+    "propose": "Propose skill",
+    "proposeConflict": "This skill is already in the list, or you already proposed it. Look for it above.",
+    "proposals": {
+      "PENDING": "Waiting for a moderator",
+      "APPROVED": "Approved. You can add it above.",
+      "REJECTED": "Not accepted. Reason: {reason}"
+    },
+    "skillName": "Skill name",
+    "category": "Category",
+    "chooseCategory": "Choose a category",
+    "categoryName": "Category name",
+    "adminTitle": "Skill list",
+    "adminIntro": "Students and clients choose from this list. What you hide stays on existing profiles and jobs, but cannot be chosen again.",
+    "newSkill": "New skill",
+    "addSkill": "Add to the list",
+    "newCategory": "New category",
+    "addCategory": "Add category",
+    "nameTaken": "This name is already in the list, maybe as a hidden one. Use another name, or show the hidden one again.",
+    "edit": "Edit",
+    "editLabel": "Edit {name}",
+    "save": "Save",
+    "hide": "Hide",
+    "hideLabel": "Hide {name}",
+    "show": "Show again",
+    "showLabel": "Show {name} again",
+    "isHidden": "Hidden",
+    "emptyCategory": "No skills in this category yet."
+  },
+  "skillReviews": {
+    "title": "Certificates and new skills",
+    "from": "From {student}, {date}",
+    "profileOf": "Profile of {student}",
+    "emptyHint": "New ones appear here.",
+    "conflict": "This could not be decided. Somebody else may have done it, or the name is already in the list. Refresh the list.",
+    "certificateOf": "Certificate of {student}",
+    "showCertificate": "Show the certificate",
+    "certificate": {
+      "title": "Certificates to check",
+      "empty": "No certificates are waiting",
+      "hint": "The skill is marked “certificate checked” on the profile.",
+      "confirmTitle": "Approve this certificate?",
+      "confirm": "{name} is marked as certificate checked for {student}."
+    },
+    "proposal": {
+      "title": "Proposed skills",
+      "empty": "No skills are proposed",
+      "hint": "Everyone can choose this skill from now on.",
+      "confirmTitle": "Add this skill to the list?",
+      "confirm": "{name}, proposed by {student}, can then be chosen by everyone."
     }
   }
 }

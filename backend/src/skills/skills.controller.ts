@@ -139,6 +139,13 @@ export class SkillsAdminController {
     return { data: await this.skillsService.updateSkill(id, dto, actor) };
   }
 
+  @Get('skill-categories')
+  @Auth(Role.ADMIN)
+  @ApiOperation({ summary: 'List all categories and skills, hidden ones too' })
+  async taxonomy() {
+    return { data: await this.skillsService.listTaxonomyForStaff() };
+  }
+
   @Post('skill-categories')
   @Auth(Role.ADMIN)
   @ApiOperation({ summary: 'Add a skill category' })

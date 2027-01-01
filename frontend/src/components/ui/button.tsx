@@ -37,6 +37,24 @@ export function Button({
   );
 }
 
+/** A small action inside a list. */
+export function TextButton({
+  isDanger = false,
+  isBusy = false,
+  onClick,
+  ...props
+}: Omit<ComponentProps<'button'>, 'className'> & { isDanger?: boolean; isBusy?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-disabled={isBusy || undefined}
+      onClick={isBusy ? undefined : onClick}
+      className={`min-h-11 font-semibold underline aria-disabled:opacity-70 ${isDanger ? 'text-stamp' : 'text-pen'}`}
+      {...props}
+    />
+  );
+}
+
 export function ButtonLink({
   variant = 'primary',
   className = '',
