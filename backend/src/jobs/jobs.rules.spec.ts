@@ -8,7 +8,7 @@ describe('prohibited content', () => {
   it('finds phrases in any case, spacing or language', () => {
     expect(find('Please TAKE  my\nExam tomorrow')).toEqual(['take my exam']);
     expect(find('অ্যাসাইনমেন্ট করে দিন')).toHaveLength(1);
-    expect(find('send the OTP')).toEqual(['OTP']);
+    expect(find('Share your otp')).toEqual(['share your OTP']);
   });
 
   it('matches whole words only', () => {
@@ -18,6 +18,22 @@ describe('prohibited content', () => {
   it('treats special characters as plain text', () => {
     expect(findProhibitedPhrases('a+b (c)', ['a+b (c)', '.*'])).toEqual(['a+b (c)']);
   });
+});
+
+describe('approved prohibited list', () => {
+  const find = (text: string) => findProhibitedPhrases(text, DEFAULT_SETTINGS.prohibitedPhrases);
+
+  it.each([
+    'Build an OTP login page',
+    'Remove malware from my website',
+    'Create an event form that shows the registration fee',
+  ])('lets an honest job through: %s', (text) => expect(find(text)).toEqual([]));
+
+  it.each([
+    'Please share your OTP with me',
+    'Create malware for a phone',
+    'You must pay a registration fee first',
+  ])('sends a harmful job to a moderator: %s', (text) => expect(find(text)).toHaveLength(1));
 });
 
 describe('match score', () => {

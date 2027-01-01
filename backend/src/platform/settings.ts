@@ -16,7 +16,7 @@ export interface Settings {
 
 export type NumericSetting = Exclude<keyof Settings, 'prohibitedPhrases'>;
 
-/** Draft list from SRS Appendix F. Administrators can replace it at any time. */
+/** Approved list from SRS Appendix F. Administrators can replace it at any time. */
 const PROHIBITED_PHRASES = [
   'do my assignment',
   'write my thesis',
@@ -32,14 +32,14 @@ const PROHIBITED_PHRASES = [
   'hack account',
   'buy reviews',
   'fake followers',
-  'OTP',
+  'share your OTP',
   'share your password',
   'pay outside',
   'direct bKash',
   'advance fee',
-  'registration fee',
+  'pay a registration fee',
   'gambling',
-  'malware',
+  'create malware',
 ];
 
 export const DEFAULT_SETTINGS: Settings = {

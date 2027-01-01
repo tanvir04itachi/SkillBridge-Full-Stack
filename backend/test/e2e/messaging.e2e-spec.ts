@@ -96,6 +96,44 @@ describe('Messages and live updates', () => {
     await m.call(await m.person(Role.CLIENT), 'get', `files/${fileId}`).expect(404);
   });
 
+  it('deletes messages of bids that never won 90 days after the job closed', async () => {
+    const closedThread = async (daysAgo: number) => {
+      const jobId = await m.openJob(client);
+      const id = await thread(await m.bid(student, jobId));
+      await send(student, id, 'Is a print file needed?').expect(201);
+      await m.call(client, 'post', `jobs/${jobId}/cancel`).expect(200);
+      await t.db.query(
+        'UPDATE jobs SET updated_at = now() - make_interval(days => $2::int) WHERE id = $1',
+        [jobId, daysAgo],
+      );
+      return id;
+    };
+    const count = async (id: string): Promise<number> =>
+      (await m.call(client, 'get', `conversations/${id}/messages`).expect(200)).body.data.length;
+    const recent = await closedThread(89);
+    const old = await closedThread(91);
+    const reported = await closedThread(91);
+    const { bidId } = await m.awarded(client, student);
+    const awarded = await thread(bidId);
+    await send(student, awarded, 'Thank you!').expect(201);
+
+    const list = await m.call(client, 'get', `conversations/${reported}/messages`).expect(200);
+    await m
+      .call(client, 'post', 'reports', {
+        targetType: 'MESSAGE',
+        targetId: list.body.data[0].id,
+        reason: 'SPAM',
+      })
+      .expect(201);
+    await t.tick();
+    expect(await Promise.all([recent, old, reported, awarded].map(count))).toEqual([1, 0, 1, 1]);
+
+    // Once the report is decided, nothing keeps the messages any longer.
+    await t.db.query("UPDATE content_reports SET status = 'DISMISSED'");
+    await t.tick();
+    expect(await count(reported)).toBe(0);
+  });
+
   it('delivers live updates only to the people concerned', async () => {
     const refused = open('not-a-token');
     await expect(next<Error>(refused, 'connect_error')).resolves.toBeInstanceOf(Error);
